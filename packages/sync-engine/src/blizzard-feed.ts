@@ -26,7 +26,7 @@ const KNOWN_CLASSES = [
   "Warlock",
 ];
 
-function stripHtml(html: string): string {
+export function stripHtml(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -49,7 +49,7 @@ function decodeXmlEntities(text: string): string {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(/&#0*39;/g, "'")
     .trim();
 }
 
@@ -60,13 +60,13 @@ export function extractPatchVersion(text: string): string | undefined {
   return match?.[1];
 }
 
-function detectClasses(text: string): string[] {
+export function detectClasses(text: string): string[] {
   const lower = text.toLowerCase();
   const matched = KNOWN_CLASSES.filter((cls) => lower.includes(cls.toLowerCase()));
   return matched.length > 0 ? matched : ["All"];
 }
 
-function extractKeywords(title: string, summary: string, category: string): string[] {
+export function extractKeywords(title: string, summary: string, category: string): string[] {
   const stopWords = new Set([
     "the",
     "and",
@@ -162,7 +162,7 @@ function normalizeIsoDate(rawDate: string): string {
 
 export function parsePatchNotesHtml(
   html: string,
-  meta: { fallbackTitle: string; pubDate?: string; sourceUrl: string }
+  meta: { fallbackTitle: string; pubDate?: string; sourceUrl: string; sourceName?: string }
 ): { version?: string; entries: ChangelogEntry[] } {
   const fullPlainText = stripHtml(html);
   const version =
@@ -170,6 +170,7 @@ export function parsePatchNotesHtml(
     extractPatchVersion(fullPlainText.slice(0, 1500)) ??
     "latest";
   const date = normalizeIsoDate(meta.pubDate ?? "");
+  const sourceName = meta.sourceName ?? "Blizzard Official";
   const entries: ChangelogEntry[] = [];
 
   // Split by h2/h3 headings to capture structured sections
@@ -205,6 +206,9 @@ export function parsePatchNotesHtml(
           title,
           summary,
           keywords: extractKeywords(title, summary, heading),
+          sourceType: "official_patch_notes",
+          verificationStatus: "official",
+          sourceName,
           sourceUrl: meta.sourceUrl,
         });
       }
@@ -222,6 +226,9 @@ export function parsePatchNotesHtml(
           title: heading,
           summary,
           keywords: extractKeywords(heading, summary, heading),
+          sourceType: "official_patch_notes",
+          verificationStatus: "official",
+          sourceName,
           sourceUrl: meta.sourceUrl,
         });
       }
@@ -239,6 +246,9 @@ export function parsePatchNotesHtml(
       title: meta.fallbackTitle,
       summary,
       keywords: extractKeywords(meta.fallbackTitle, summary, "Patch Notes"),
+      sourceType: "official_patch_notes",
+      verificationStatus: "official",
+      sourceName,
       sourceUrl: meta.sourceUrl,
     });
   }
@@ -256,6 +266,7 @@ export function parseD4GuidesSummaryHtml(
   const parsed = parsePatchNotesHtml(html, {
     fallbackTitle: "Diablo IV Patch Notes Summary",
     sourceUrl,
+    sourceName: "d4guides.gg (Patch Summary)",
   });
   return parsed;
 }
@@ -313,6 +324,9 @@ export async function syncBlizzardPatchNotes(options?: {
                   title: item.title,
                   summary,
                   keywords: extractKeywords(item.title, summary, "Patch Notes"),
+                  sourceType: "official_patch_notes",
+                  verificationStatus: "official",
+                  sourceName: "Blizzard Official",
                   sourceUrl: item.link,
                 });
               }

@@ -112,12 +112,13 @@ export async function syncD4DataMetadata(options?: {
       entries.push({
         patch: detectedVersion ?? buildId,
         date: commitDate,
-        category: "Game Data (d4data)",
+        category: "Datamined Game Data (d4data)",
         classes: ["All"],
         title: `d4data Build ${buildId} Update`,
         summary: summaryParts.join(" "),
         keywords: [
           "d4data",
+          "datamined",
           "build",
           buildId.toLowerCase(),
           ...(detectedVersion ? [detectedVersion] : []),
@@ -126,6 +127,9 @@ export async function syncD4DataMetadata(options?: {
             .map((f) => f.split("/").pop()?.replace(/\.json$/i, "").toLowerCase() ?? "")
             .filter(Boolean),
         ],
+        sourceType: "datamined",
+        verificationStatus: "datamined",
+        sourceName: "DiabloTools/d4data",
         sourceUrl: latest.html_url ?? `https://github.com/${repo}/commit/${latest.sha}`,
       });
     }

@@ -248,14 +248,14 @@ export function createD4McpServer(
   server.registerTool(
     "get_season_changelog",
     {
-      title: "Query Season Patch Notes & Changelog",
+      title: "Query Season Patch Notes, Datamined & Undocumented Community Changes",
       description:
-        "Searches synced Diablo 4 patch notes and game data changelog entries in data/changelog.json by minimum patch version, class, or keyword.",
+        "Searches synced Diablo 4 changelog entries in data/changelog.json by minimum patch version, class, keyword, or sourceType. Strictly distinguishes 'official_patch_notes' (Blizzard official), 'datamined' (DiabloTools/d4data & datamining), and 'community_undocumented' (stealth changes & community-discovered findings not listed in official patch notes). Always label unofficial/undocumented items clearly when presenting them to the user.",
       inputSchema: {
         sincePatch: z
           .string()
           .optional()
-          .describe("Minimum patch version to include (e.g. '2.6.0')."),
+          .describe("Minimum patch version to include (e.g. '3.3.0')."),
         class: z
           .string()
           .optional()
@@ -264,6 +264,12 @@ export function createD4McpServer(
           .string()
           .optional()
           .describe("Keyword filter across titles, summaries, and tags."),
+        sourceType: z
+          .enum(["all", "official_patch_notes", "datamined", "community_undocumented"])
+          .optional()
+          .describe(
+            "Filter by provenance: 'official_patch_notes', 'datamined', 'community_undocumented', or 'all' (default)."
+          ),
         limit: z
           .number()
           .int()
@@ -279,12 +285,13 @@ export function createD4McpServer(
         openWorldHint: false,
       },
     },
-    async ({ sincePatch, class: className, keyword, limit }) => {
+    async ({ sincePatch, class: className, keyword, sourceType, limit }) => {
       const changelog = await store.readChangelog();
       const result = searchChangelog(changelog, {
         sincePatch,
         className,
         keyword,
+        sourceType: sourceType ?? "all",
         limit,
       });
       return jsonTextResult(result);
@@ -295,9 +302,9 @@ export function createD4McpServer(
   server.registerTool(
     "sync_season_data",
     {
-      title: "Sync Season Patch Notes & Game Data",
+      title: "Sync Patch Notes, d4data & Community Undocumented Changes",
       description:
-        "Runs the Blizzard Diablo 4 patch notes feed sync, d4guides secondary summary sync, and DiabloTools/d4data GitHub metadata sync, returning a summary of what changed. Can also switch data/seasons/active.json to another installed season folder.",
+        "Syncs official Blizzard patch notes, d4guides summaries, DiabloTools/d4data datamined metadata, and community-discovered undocumented/stealth changes (Wowhead D4 RSS & Reddit r/diablo4), keeping each source type strictly labeled. Can also record a user-reported undocumented change or switch data/seasons/active.json to another season folder.",
       inputSchema: {
         switchToSeason: z
           .string()
@@ -306,11 +313,32 @@ export function createD4McpServer(
         skipPatchNotes: z
           .boolean()
           .optional()
-          .describe("Skip fetching Blizzard / d4guides patch notes."),
+          .describe("Skip fetching Blizzard / d4guides official patch notes."),
         skipD4Data: z
           .boolean()
           .optional()
           .describe("Skip querying DiabloTools/d4data on GitHub."),
+        skipCommunity: z
+          .boolean()
+          .optional()
+          .describe("Skip fetching community/undocumented changes (Wowhead / Reddit r/diablo4)."),
+        recordUndocumentedChange: z
+          .object({
+            title: z.string().min(1),
+            summary: z.string().min(1),
+            category: z.string().optional(),
+            classes: z.array(z.string()).optional(),
+            patch: z.string().optional(),
+            verificationStatus: z
+              .enum(["community_verified", "community_reported"])
+              .optional(),
+            sourceName: z.string().optional(),
+            sourceUrl: z.string().optional(),
+          })
+          .optional()
+          .describe(
+            "Optional community-discovered or undocumented stealth change to record directly into changelog.json (strictly tagged as community_undocumented)."
+          ),
       },
       annotations: {
         readOnlyHint: false,
@@ -319,13 +347,21 @@ export function createD4McpServer(
         openWorldHint: true,
       },
     },
-    async ({ switchToSeason, skipPatchNotes, skipD4Data }) => {
+    async ({
+      switchToSeason,
+      skipPatchNotes,
+      skipD4Data,
+      skipCommunity,
+      recordUndocumentedChange,
+    }) => {
       try {
         const report = await runSeasonDataSync(store, {
           fetchImpl: options?.syncFetchImpl,
           switchToSeason,
           skipPatchNotes,
           skipD4Data,
+          skipCommunity,
+          recordUndocumentedChange,
         });
         const availableSeasons = await store.listAvailableSeasons();
         return jsonTextResult({

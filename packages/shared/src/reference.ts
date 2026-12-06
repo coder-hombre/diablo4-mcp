@@ -1,6 +1,7 @@
 import {
   Changelog,
   ChangelogEntry,
+  ChangelogSourceType,
   SeasonFarms,
 } from "./schemas/index.js";
 
@@ -131,6 +132,7 @@ export function searchChangelog(
     sincePatch?: string;
     className?: string;
     keyword?: string;
+    sourceType?: "all" | ChangelogSourceType;
     limit?: number;
   }
 ): {
@@ -138,14 +140,28 @@ export function searchChangelog(
   buildId?: string;
   lastSyncedAt: string;
   totalEntries: number;
+  countsBySourceType: {
+    official_patch_notes: number;
+    datamined: number;
+    community_undocumented: number;
+  };
+  grouped: {
+    officialPatchNotes: ChangelogEntry[];
+    datamined: ChangelogEntry[];
+    communityUndocumented: ChangelogEntry[];
+  };
   entries: ChangelogEntry[];
 } {
   const sincePatch = filters?.sincePatch?.trim();
   const className = filters?.className?.trim().toLowerCase();
   const keyword = filters?.keyword?.trim().toLowerCase();
+  const sourceType = filters?.sourceType ?? "all";
   const limit = filters?.limit ?? 25;
 
   const filtered = changelog.entries.filter((entry) => {
+    if (sourceType !== "all" && entry.sourceType !== sourceType) {
+      return false;
+    }
     if (sincePatch && comparePatchVersions(entry.patch, sincePatch) < 0) {
       return false;
     }
@@ -162,6 +178,8 @@ export function searchChangelog(
         entry.category,
         entry.title,
         entry.summary,
+        entry.sourceType,
+        entry.sourceName ?? "",
         ...entry.keywords,
         ...entry.classes,
       ]
@@ -172,11 +190,34 @@ export function searchChangelog(
     return true;
   });
 
+  const sliced = filtered.slice(0, limit);
+  const officialPatchNotes = sliced.filter(
+    (e) => e.sourceType === "official_patch_notes"
+  );
+  const datamined = sliced.filter((e) => e.sourceType === "datamined");
+  const communityUndocumented = sliced.filter(
+    (e) => e.sourceType === "community_undocumented"
+  );
+
   return {
     activeVersion: changelog.activeVersion,
     buildId: changelog.buildId,
     lastSyncedAt: changelog.lastSyncedAt,
     totalEntries: filtered.length,
-    entries: filtered.slice(0, limit),
+    countsBySourceType: {
+      official_patch_notes: filtered.filter(
+        (e) => e.sourceType === "official_patch_notes"
+      ).length,
+      datamined: filtered.filter((e) => e.sourceType === "datamined").length,
+      community_undocumented: filtered.filter(
+        (e) => e.sourceType === "community_undocumented"
+      ).length,
+    },
+    grouped: {
+      officialPatchNotes,
+      datamined,
+      communityUndocumented,
+    },
+    entries: sliced,
   };
 }

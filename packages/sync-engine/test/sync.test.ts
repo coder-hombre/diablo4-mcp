@@ -94,6 +94,64 @@ const MOCK_GITHUB_COMMIT_DETAIL = {
   ],
 };
 
+const MOCK_WOWHEAD_RSS = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Wowhead News</title>
+    <item>
+      <title>Diablo 4 Undocumented Stealth Nerf to Boss Key Drops in Patch 9.1.0</title>
+      <link>https://www.wowhead.com/diablo-4/news/undocumented-stealth-nerf-keys</link>
+      <pubDate>Fri, 04 Dec 2026 20:00:00 GMT</pubDate>
+      <description>Players confirmed an undocumented stealth change to Greater Lair Key drop rates not listed in official patch notes.</description>
+    </item>
+    <item>
+      <title>Diablo 4 Datamined Secret Horadric Recipe Strings in PTR Files</title>
+      <link>https://www.wowhead.com/diablo-4/news/datamined-horadric-recipes</link>
+      <pubDate>Fri, 04 Dec 2026 19:00:00 GMT</pubDate>
+      <description>Datamining uncovered hidden crafting strings for Tier 4 Seals.</description>
+    </item>
+    <item>
+      <title>World of Warcraft Raid Hotfixes</title>
+      <link>https://www.wowhead.com/news/wow-raid-hotfixes</link>
+      <pubDate>Fri, 04 Dec 2026 18:00:00 GMT</pubDate>
+      <description>Unrelated WoW news that must be ignored.</description>
+    </item>
+  </channel>
+</rss>`;
+
+const MOCK_GOOGLE_NEWS_RSS = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Google News Diablo 4</title>
+    <item>
+      <title>Diablo 4 Players Found Hidden Kurast Undercity Boss Loot Buff</title>
+      <link>https://news.google.com/articles/hidden-undercity-buff</link>
+      <pubDate>Fri, 04 Dec 2026 21:00:00 GMT</pubDate>
+      <description>Confirmed by community testing in Diablo 4 Patch 9.1.0: undocumented increase to Charm Tribute set drops.</description>
+    </item>
+    <item>
+      <title>Diablo 4 Stealth change to Kurast Undercity chest spawns?</title>
+      <link>https://news.google.com/articles/stealth-undercity</link>
+      <pubDate>Fri, 04 Dec 2026 20:00:00 GMT</pubDate>
+      <description>Players report fewer goblin chests inside Undercity Charm Tribute runs since the last hotfix.</description>
+    </item>
+    <item>
+      <title>Nice screenshot of my transmog</title>
+      <link>https://news.google.com/articles/transmog</link>
+      <pubDate>Fri, 04 Dec 2026 19:00:00 GMT</pubDate>
+      <description>Just sharing my cool outfit.</description>
+    </item>
+  </channel>
+</rss>`;
+
+const MOCK_D4GUIDES_NEWS_HTML = `<!doctype html>
+<html>
+  <body>
+    <h2>PSA: Undocumented Sorcerer Lightning Spear Bug Confirmed</h2>
+    <p>Players tested across 100 runs with proof: Conjuration Mastery stacks cap lower than tooltip shows since Patch 9.1.0.</p>
+  </body>
+</html>`;
+
 function createMockFetch(): FetchLike {
   return async (input) => {
     const url = input.toString();
@@ -105,6 +163,15 @@ function createMockFetch(): FetchLike {
     }
     if (url.includes("d4guides.gg/en/patch-notes")) {
       return new Response(MOCK_D4GUIDES_HTML, { status: 200 });
+    }
+    if (url.includes("wowhead.com/diablo-4/news/rss/all")) {
+      return new Response(MOCK_WOWHEAD_RSS, { status: 200 });
+    }
+    if (url.includes("news.google.com/rss/search")) {
+      return new Response(MOCK_GOOGLE_NEWS_RSS, { status: 200 });
+    }
+    if (url.includes("d4guides.gg/en/news")) {
+      return new Response(MOCK_D4GUIDES_NEWS_HTML, { status: 200 });
     }
     if (url.includes("api.github.com/repos/DiabloTools/d4data/commits?per_page=5")) {
       return new Response(JSON.stringify(MOCK_GITHUB_COMMITS), {
@@ -123,7 +190,7 @@ function createMockFetch(): FetchLike {
 }
 
 describe("Sync engine", () => {
-  it("dynamically parses Blizzard feed, d4guides summary, and DiabloTools/d4data without hardcoded versions", async () => {
+  it("dynamically parses official patch notes, d4data datamining, and community undocumented findings with clear provenance", async () => {
     const tmpDir = await makeTempDir();
     const store = new DataStore(tmpDir);
 
@@ -133,7 +200,10 @@ describe("Sync engine", () => {
 
     expect(report.activeVersion).toBe("9.1.0");
     expect(report.buildId).toBe("9.1.0.61420");
-    expect(report.addedEntries).toBeGreaterThanOrEqual(4);
+    expect(report.addedEntries).toBeGreaterThanOrEqual(8);
+    expect(report.countsBySourceType.official_patch_notes).toBeGreaterThanOrEqual(4);
+    expect(report.countsBySourceType.datamined).toBeGreaterThanOrEqual(2);
+    expect(report.countsBySourceType.community_undocumented).toBeGreaterThanOrEqual(4);
     expect(report.changedD4DataFiles).toEqual(
       expect.arrayContaining([
         "added:json/base/meta/Item/S16_Seal_Archmage.itm.json",
@@ -144,9 +214,50 @@ describe("Sync engine", () => {
 
     const changelog = await store.readChangelog();
     expect(changelog.activeVersion).toBe("9.1.0");
-    expect(changelog.entries.some((e) => e.classes.includes("Sorcerer") && e.patch === "9.1.0")).toBe(
-      true
-    );
+    expect(
+      changelog.entries.some(
+        (e) =>
+          e.sourceType === "official_patch_notes" &&
+          e.verificationStatus === "official" &&
+          e.classes.includes("Sorcerer") &&
+          e.patch === "9.1.0"
+      )
+    ).toBe(true);
+    expect(
+      changelog.entries.some(
+        (e) =>
+          e.sourceType === "datamined" &&
+          e.verificationStatus === "datamined" &&
+          e.sourceName === "DiabloTools/d4data"
+      )
+    ).toBe(true);
+    expect(
+      changelog.entries.some(
+        (e) =>
+          e.sourceType === "community_undocumented" &&
+          e.verificationStatus === "community_verified" &&
+          e.sourceName === "Community News Aggregator"
+      )
+    ).toBe(true);
+    expect(
+      changelog.entries.some(
+        (e) =>
+          e.sourceType === "community_undocumented" &&
+          e.verificationStatus === "community_reported" &&
+          e.sourceName === "Community News Aggregator"
+      )
+    ).toBe(true);
+    expect(
+      changelog.entries.some(
+        (e) =>
+          e.sourceType === "community_undocumented" &&
+          e.verificationStatus === "community_verified" &&
+          e.sourceName === "d4guides.gg (Community News)"
+      )
+    ).toBe(true);
+    // Unrelated WoW news and transmog fluff must be filtered out
+    expect(changelog.entries.some((e) => e.title.includes("World of Warcraft"))).toBe(false);
+    expect(changelog.entries.some((e) => e.title.includes("transmog"))).toBe(false);
 
     // Running sync again should deduplicate cleanly
     const secondReport = await runSeasonDataSync(store, {

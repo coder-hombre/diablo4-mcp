@@ -114,6 +114,18 @@ describe("Streamable HTTP MCP server & local ingest API", () => {
           status: 200,
         });
       }
+      if (url.includes("wowhead.com")) {
+        return new Response(
+          `<rss><channel><item><title>Diablo 4 Undocumented Stealth Change to Mephisto Crux Drops</title><link>https://www.wowhead.com/diablo-4/news/crux-stealth</link><pubDate>Sat, 05 Dec 2026 15:00:00 GMT</pubDate><description>Community tested stealth increase to Crux drop rates.</description></item></channel></rss>`,
+          { status: 200 }
+        );
+      }
+      if (url.includes("news.google.com")) {
+        return new Response(`<rss><channel></channel></rss>`, { status: 200 });
+      }
+      if (url.includes("d4guides.gg/en/news")) {
+        return new Response(`<html><body></body></html>`, { status: 200 });
+      }
       if (url.includes("commits?per_page=5")) {
         return new Response(
           JSON.stringify([
@@ -275,17 +287,26 @@ describe("Streamable HTTP MCP server & local ingest API", () => {
     expect(matchedBossNames).toContain("Belial, Lord of Lies");
     expect(matchedBossNames.length).toBeGreaterThanOrEqual(1);
 
-    // 7. Call sync_season_data
+    // 7. Call sync_season_data (also testing recording an undocumented community change)
     const syncResp = await sendMcpJsonRpc(srv.mcpUrl, {
       jsonrpc: "2.0",
       id: 7,
       method: "tools/call",
-      params: { name: "sync_season_data", arguments: {} },
+      params: {
+        name: "sync_season_data",
+        arguments: {
+          recordUndocumentedChange: {
+            title: "Stealth Nerf to Twin Reapers Respawn Timer",
+            summary: "Community players confirmed Twin Reapers respawn now takes 90s instead of 60s.",
+            verificationStatus: "community_verified",
+          },
+        },
+      },
     });
     const syncData = parseToolJsonText(syncResp.body);
     expect(syncData.activeVersion).toBe("9.2.0");
 
-    // 8. Call get_season_changelog (should now include newly synced 9.2.0 entry)
+    // 8. Call get_season_changelog (verifying clear official vs community_undocumented grouping)
     const changelogResp = await sendMcpJsonRpc(srv.mcpUrl, {
       jsonrpc: "2.0",
       id: 8,
@@ -297,7 +318,30 @@ describe("Streamable HTTP MCP server & local ingest API", () => {
     });
     const changelog = parseToolJsonText(changelogResp.body);
     expect(changelog.activeVersion).toBe("9.2.0");
-    expect((changelog.entries as unknown[]).length).toBeGreaterThanOrEqual(1);
+    const grouped = changelog.grouped as {
+      officialPatchNotes: unknown[];
+      datamined: unknown[];
+      communityUndocumented: unknown[];
+    };
+    expect(grouped.officialPatchNotes.length).toBeGreaterThanOrEqual(1);
+    expect(grouped.communityUndocumented.length).toBeGreaterThanOrEqual(2);
+
+    // Filter specifically for community_undocumented only
+    const undocOnlyResp = await sendMcpJsonRpc(srv.mcpUrl, {
+      jsonrpc: "2.0",
+      id: 9,
+      method: "tools/call",
+      params: {
+        name: "get_season_changelog",
+        arguments: { sourceType: "community_undocumented" },
+      },
+    });
+    const undocOnly = parseToolJsonText(undocOnlyResp.body);
+    expect(
+      (undocOnly.entries as Array<{ sourceType: string }>).every(
+        (e) => e.sourceType === "community_undocumented"
+      )
+    ).toBe(true);
   });
 
   it("enforces localhost-only and INGEST_API_KEY protection on /api/ingest/*", async () => {

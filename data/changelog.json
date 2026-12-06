@@ -1,13 +1,95 @@
 {
   "activeVersion": "3.3.0",
   "buildId": "3.3.0.74415",
-  "lastSyncedAt": "2026-12-06T21:17:59.389Z",
+  "lastSyncedAt": "2026-12-06T22:22:07.244Z",
   "sources": [
     "https://news.blizzard.com/en-us/feed/diablo-4",
     "https://d4guides.gg/en/patch-notes",
-    "https://github.com/DiabloTools/d4data"
+    "https://github.com/DiabloTools/d4data",
+    "https://www.wowhead.com/news/rss/all",
+    "https://www.wowhead.com/diablo-4/news/rss/all",
+    "https://news.google.com/rss/search?q=%22Diablo+4%22+(undocumented+OR+stealth+OR+%22not+in+patch+notes%22+OR+datamined+OR+secret+OR+hidden)+when:30d&hl=en-US&gl=US&ceid=US:en",
+    "https://d4guides.gg/en/news"
   ],
   "entries": [
+    {
+      "patch": "21.09.2026",
+      "date": "2026-12-06",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Cow Level, Cow King, Baaaaaaal: Every Cow Secret in Diablo 4 Season 15",
+      "summary": "Where to find Moophisto's altar, the Secret Cow Level, Whimsyshire and the Temple of Baaaaaaal, and what you need. eRnstl · 21.09.2026",
+      "keywords": [
+        "level",
+        "king",
+        "baaaaaaal",
+        "every",
+        "secret",
+        "diablo",
+        "season",
+        "find",
+        "moophisto's",
+        "altar"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_reported",
+      "sourceName": "d4guides.gg (Community News)",
+      "sourceUrl": "https://d4guides.gg/en/news"
+    },
+    {
+      "patch": "07.10.2026",
+      "date": "2026-12-06",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Hellfire Torch Bug: How to Use It in Diablo 4 Season 15",
+      "summary": "Blizzard officially confirms the bug and leaves it in until the season ends. How to place seals, Torch and charms in the right order. Chrix · 07.10.2026",
+      "keywords": [
+        "hellfire",
+        "torch",
+        "diablo",
+        "season",
+        "blizzard",
+        "officially",
+        "confirms",
+        "leaves",
+        "until",
+        "ends"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_reported",
+      "sourceName": "d4guides.gg (Community News)",
+      "sourceUrl": "https://d4guides.gg/en/news"
+    },
+    {
+      "patch": "05.12.2026",
+      "date": "2026-12-06",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Diablo 4 Season 16 Bugs: War Plans Stuck, Loot Filter Import Broken",
+      "summary": "Four problems are open since the season start. Blizzard has confirmed one, players have found workarounds for three. eRnstl · 05.12.2026 Blizzard BluePosts All BluePosts → US PSA: Ring of Misfortune, Ring of the Jinx, and Amulet of Dark Omens Blocklisted 01.12.2026 US Diablo IV Patch Notes 24.11.2026 EU Diablo IV Patch",
+      "keywords": [
+        "diablo",
+        "season",
+        "bugs",
+        "plans",
+        "stuck",
+        "loot",
+        "filter",
+        "import",
+        "broken",
+        "four"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_verified",
+      "sourceName": "d4guides.gg (Community News)",
+      "sourceUrl": "https://d4guides.gg/en/news"
+    },
     {
       "patch": "3.3.0",
       "date": "2026-12-06",
@@ -29,6 +111,9 @@
         "runs",
         "october"
       ],
+      "sourceType": "official_patch_notes",
+      "verificationStatus": "official",
+      "sourceName": "d4guides.gg (Patch Summary)",
       "sourceUrl": "https://d4guides.gg/en/patch-notes"
     },
     {
@@ -52,12 +137,139 @@
         "uniques",
         "solo"
       ],
+      "sourceType": "official_patch_notes",
+      "verificationStatus": "official",
+      "sourceName": "d4guides.gg (Patch Summary)",
       "sourceUrl": "https://d4guides.gg/en/patch-notes"
     },
     {
       "patch": "3.3.0",
+      "date": "2026-12-03",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Biggest Undocumented Changes in Diablo 4 Season 16 - Mobalytics",
+      "summary": "Biggest Undocumented Changes in Diablo 4 Season 16 Mobalytics",
+      "keywords": [
+        "undocumented",
+        "community",
+        "biggest",
+        "changes",
+        "diablo",
+        "season",
+        "mobalytics"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_reported",
+      "sourceName": "Community News Aggregator",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNNzhqOUswWU1TMVFVVWpDcG9hZlVleVU5NWU3N1NPNWRrSzhUTGtYXzlickFKZUVWQnhBTk9vbXpBNUgwdEFzZjhIc0lyUWZ4QXVmSUNRTGplUi1IT01DeUR6Y2dLVl8wVElxTnROcWFIUjZ6cFo0ZEs0aDhRVGh0NA?oc=5"
+    },
+    {
+      "patch": "3.3.0",
+      "date": "2026-12-03",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Is there a Secret Cow Level in Diablo 4? - Dexerto",
+      "summary": "Is there a Secret Cow Level in Diablo 4? Dexerto",
+      "keywords": [
+        "undocumented",
+        "community",
+        "there",
+        "secret",
+        "level",
+        "diablo",
+        "dexerto"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_reported",
+      "sourceName": "Community News Aggregator",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOVWRFQ0kyVXByZlAyVU5fcnFQMWM1bmFtZFl3eDRiZXhaS1pwbHdMTWNUU1FzUk9sU18wbENXN2FUT3E3VG5YVFVfN3VYek1FekU0enU4VXcwdndkR204MUZFUHMzYzUzX0ptck9NTjRQc1lKTTlhNGQ0Tnpsa2hKRGZ3?oc=5"
+    },
+    {
+      "patch": "3.3.0",
+      "date": "2026-12-03",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Diablo 4 Astaroth location, loot table, and boss guide - Sportskeeda",
+      "summary": "Diablo 4 Astaroth location, loot table, and boss guide Sportskeeda",
+      "keywords": [
+        "undocumented",
+        "community",
+        "diablo",
+        "astaroth",
+        "location",
+        "loot",
+        "table",
+        "boss",
+        "guide",
+        "sportskeeda"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_reported",
+      "sourceName": "Community News Aggregator",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQSU5uLVZrdi1RYjhrbDZTQVAyZnRBVEN5Z2xIY3EyTTBYNG5Zc3N3QzRKRnZGeG1uclV1bFpqbDJQU0szejhfRmpLdERTMWRtNzVMazlvSWE1THczUWp6dGlYYVhjeGxTV2RxcWpIdjYzX1hSVjRxTmlZTURCUURlcHlDZEdRYkctc2c?oc=5"
+    },
+    {
+      "patch": "3.3.0",
+      "date": "2026-12-03",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Blizzard Officially Confirms Diablo 4 Season 16 Leveling Exploit Is Disabled - GameRant",
+      "summary": "Blizzard Officially Confirms Diablo 4 Season 16 Leveling Exploit Is Disabled GameRant",
+      "keywords": [
+        "undocumented",
+        "community",
+        "blizzard",
+        "officially",
+        "confirms",
+        "diablo",
+        "season",
+        "leveling",
+        "exploit",
+        "disabled"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_reported",
+      "sourceName": "Community News Aggregator",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPQTU5T3FoVGlQWS1uZUg0VUQ1SnpRU01JUXJaSGhLYnotWGl4YlZIMFY1UVhLcWxlQUJqT1NGaGNSZDlFckZ6VnVtQ3RseGVlNDdiaWZBTUtlaUIyTTlzVXo0T2RYemVqMlZzdXROd004dkRkcjBoTlEzMXdXRU1XWUhHdTZBWHNHRlNmdg?oc=5"
+    },
+    {
+      "patch": "3.3.0",
+      "date": "2026-12-02",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Blizzard kicks off Diablo 4 season 16 by disabling a popular leveling exploit - GamesRadar+",
+      "summary": "Blizzard kicks off Diablo 4 season 16 by disabling a popular leveling exploit GamesRadar+",
+      "keywords": [
+        "undocumented",
+        "community",
+        "blizzard",
+        "kicks",
+        "diablo",
+        "season",
+        "disabling",
+        "popular",
+        "leveling",
+        "exploit"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_reported",
+      "sourceName": "Community News Aggregator",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQdmlJSEZPNXB1ZHR1UjFmQVZVRHlKVGl1QWl2VlpadlJEU2trbm9Obmh4RjlseWw4Z0xMY0lySDNpOFFydkRSaDd6ME1WUUY3MnhicU5Od0xWclR5NDM3YUZFZjNGLWdER0NKQ2l6aXRzV29JUFNnZ3A2V0VZbXR5ekhWaWxCYTRhdEI2RVN2T2ljWHY1Q3VjUUZJdEx3NkxTWHA0SVFJb0NhNFRLNnlEWGEyTnRFa0lhVnc?oc=5"
+    },
+    {
+      "patch": "3.3.0",
       "date": "2026-12-01",
-      "category": "Game Data (d4data)",
+      "category": "Datamined Game Data (d4data)",
       "classes": [
         "All"
       ],
@@ -65,10 +277,14 @@
       "summary": "d4data commit 8c3caffd62: Rebuilt JSON 3.3.0.74415.",
       "keywords": [
         "d4data",
+        "datamined",
         "build",
         "3.3.0.74415",
         "3.3.0"
       ],
+      "sourceType": "datamined",
+      "verificationStatus": "datamined",
+      "sourceName": "DiabloTools/d4data",
       "sourceUrl": "https://github.com/DiabloTools/d4data/commit/8c3caffd62b1b789c91ee6f13048d412c6a7e24a"
     },
     {
@@ -92,7 +308,36 @@
         "evil",
         "horadric"
       ],
+      "sourceType": "official_patch_notes",
+      "verificationStatus": "official",
+      "sourceName": "d4guides.gg (Patch Summary)",
       "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.2.3",
+      "date": "2026-12-06",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Diablo 4 Hides a Secret Rainbow Portal Skin: How to Get It",
+      "summary": "Cuddly Conduit arrived with patch 3.2.3. Here is how to reach Whimsyshire and get the skin from Neigh'relle. Chrix · 18.10.2026",
+      "keywords": [
+        "diablo",
+        "hides",
+        "secret",
+        "rainbow",
+        "portal",
+        "skin",
+        "cuddly",
+        "conduit",
+        "arrived",
+        "here"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_reported",
+      "sourceName": "d4guides.gg (Community News)",
+      "sourceUrl": "https://d4guides.gg/en/news"
     },
     {
       "patch": "3.2.2",
@@ -115,6 +360,9 @@
         "chamber",
         "lester's"
       ],
+      "sourceType": "official_patch_notes",
+      "verificationStatus": "official",
+      "sourceName": "d4guides.gg (Patch Summary)",
       "sourceUrl": "https://d4guides.gg/en/patch-notes"
     },
     {
@@ -138,6 +386,9 @@
         "fiend",
         "abaddon"
       ],
+      "sourceType": "official_patch_notes",
+      "verificationStatus": "official",
+      "sourceName": "d4guides.gg (Patch Summary)",
       "sourceUrl": "https://d4guides.gg/en/patch-notes"
     },
     {
@@ -161,6 +412,9 @@
         "nodes",
         "uniques"
       ],
+      "sourceType": "official_patch_notes",
+      "verificationStatus": "official",
+      "sourceName": "d4guides.gg (Patch Summary)",
       "sourceUrl": "https://d4guides.gg/en/patch-notes"
     },
     {
@@ -184,7 +438,36 @@
         "curve",
         "plus"
       ],
+      "sourceType": "official_patch_notes",
+      "verificationStatus": "official",
+      "sourceName": "d4guides.gg (Patch Summary)",
       "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.2.1",
+      "date": "2026-12-06",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "Warlock"
+      ],
+      "title": "Diablo 4 Hotfix 4: All 9 Fixes, Warlock Upgrade Re-Enabled",
+      "summary": "Patch 3.2.1, September 22, 2026: Fiend of Abaddon, the Prime Evil Council, Song of the Old Mountain with Grief, Wirt's Lucky Coins and the Resplendent Cache. eRnstl · 24.09.2026",
+      "keywords": [
+        "diablo",
+        "hotfix",
+        "fixes",
+        "warlock",
+        "upgrade",
+        "re-enabled",
+        "september",
+        "2026",
+        "fiend",
+        "abaddon"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_reported",
+      "sourceName": "d4guides.gg (Community News)",
+      "sourceUrl": "https://d4guides.gg/en/news"
     },
     {
       "patch": "3.2.0",
@@ -207,6 +490,9 @@
         "august",
         "runs"
       ],
+      "sourceType": "official_patch_notes",
+      "verificationStatus": "official",
+      "sourceName": "d4guides.gg (Patch Summary)",
       "sourceUrl": "https://d4guides.gg/en/patch-notes"
     },
     {
@@ -230,6 +516,9 @@
         "dungeons",
         "legacy"
       ],
+      "sourceType": "official_patch_notes",
+      "verificationStatus": "official",
+      "sourceName": "d4guides.gg (Patch Summary)",
       "sourceUrl": "https://d4guides.gg/en/patch-notes"
     },
     {
@@ -253,6 +542,9 @@
         "cost",
         "mythic"
       ],
+      "sourceType": "official_patch_notes",
+      "verificationStatus": "official",
+      "sourceName": "d4guides.gg (Patch Summary)",
       "sourceUrl": "https://d4guides.gg/en/patch-notes"
     }
   ]

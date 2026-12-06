@@ -4,64 +4,45 @@ A local-first TypeScript monorepo exposing a **Streamable HTTP Model Context Pro
 
 ---
 
-## Quick Setup Guide (Windows, ~5 Minutes)
+## Quick Setup Guide (Windows, ~3 Minutes)
 
 ### Prerequisites
 1. **Node.js 22+** — [nodejs.org](https://nodejs.org/)
-2. **One HTTPS Tunnel tool** (so Gemini Web can reach your local MCP server over HTTPS):
-   - **Tailscale Funnel (Recommended — free permanent `https://*.ts.net` URL, no custom domain needed):**
-     ```powershell
-     winget install Tailscale.Tailscale
-     ```
-   - *Or* **Cloudflare Tunnel (zero account needed for temporary `*.trycloudflare.com` URLs, or permanent if you own a domain):**
-     ```powershell
-     winget install --id Cloudflare.cloudflared
-     ```
-3. *(Optional, for automatic screenshot ingestion)* **Any one Vision API key** — free tier or paid:
-   - **Google Gemini API key** ([aistudio.google.com](https://aistudio.google.com/apikey)) — recommended (`gemini-2.5-flash`)
+2. *(Optional, for automatic screenshot ingestion)* **Any one Vision API key** — free tier or paid:
+   - **Google Gemini API key** ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) — recommended (`gemini-2.5-flash`)
    - *or* **OpenAI API key** (`gpt-4.1-mini`)
    - *or* **Anthropic API key** (`claude-sonnet-4-5`)
    - *(No local GPU or Ollama required!)*
 
 ---
 
-### Step 1: Clone, Install & Build
+### Option A: One-Click Windows Setup Wizard (Easiest)
+
+1. Download the latest **Release ZIP** (or `git clone` this repo) and unzip it to a folder (e.g., `C:\Diablo4-MCP`).
+2. Double-click **`setup-windows.bat`**. The wizard handles everything interactively without needing to edit any files:
+   - Installs packages & builds the project
+   - Generates your private random `.env` secrets
+   - Prompts you to paste your **Gemini / OpenAI / Anthropic API key**
+   - Builds **`Diablo4-MCP.exe`** and offers to put a shortcut on your Desktop
+   - Offers to install **Tailscale** for a free permanent HTTPS URL (no custom domain needed)
+3. Skip straight to **Step 4** below!
+
+---
+
+### Option B: Manual CLI Setup
 
 ```powershell
 git clone <your-repo-url>
 cd DiabloIV
 npm install
 npm run build
+npm run init-env      # generates .env with random secrets
+npm run build:exe     # builds Diablo4-MCP.exe (pinnable to Taskbar/Desktop)
 ```
 
-### Step 2: Generate Your Personal `.env`
+Open `.env` and paste your `GEMINI_API_KEY` (or `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`), and install either `winget install Tailscale.Tailscale` (permanent URL) or `winget install --id Cloudflare.cloudflared`.
 
-Run the helper script to generate your own unique secret URL path (`MCP_PATH_PREFIX`) and local ingestion key (`INGEST_API_KEY`):
-
-```powershell
-npm run init-env
-```
-
-Then open `.env` and paste **one** API key (for screenshot parsing):
-
-```env
-GEMINI_API_KEY=your-key-here
-# (or OPENAI_API_KEY=... or ANTHROPIC_API_KEY=...)
-```
-
-*(Never commit or share your `.env` file—it is gitignored automatically.)*
-
-### Step 3: Build the Windows Launcher `.exe` (Optional, Recommended)
-
-Build a native `Diablo4-MCP.exe` with an icon so you can pin it to your Taskbar or put a shortcut on your Desktop:
-
-```powershell
-npm run build:exe
-```
-
-- **Pin to Taskbar:** Right-click `Diablo4-MCP.exe` → **Show more options** → **Pin to taskbar**
-- **Desktop Shortcut:** Right-click `Diablo4-MCP.exe` → **Show more options** → **Send to → Desktop (create shortcut)**
-- *(Or simply double-click `start-d4-mcp.bat` anytime.)*
+---
 
 ### Step 4: Start the Launcher & Get Your Permanent HTTPS URL
 
@@ -98,14 +79,17 @@ The repo starts with an example Sorcerer in `data/character.json` and `data/buil
 
 ## Keeping Patch Notes & Future Seasons Up to Date
 
-### Sync Latest Patch Notes & `d4data`
-Ask Gemini *"sync the latest Diablo 4 patch notes"* or run:
+### Sync Official Patch Notes, Datamined Data & Community Undocumented Changes
+Ask Gemini *"sync the latest Diablo 4 patch notes and undocumented changes"* or run:
 
 ```powershell
 npm run sync
 ```
 
-This dynamically fetches Blizzard's Diablo 4 feed, `d4guides.gg` patch summaries, and `DiabloTools/d4data` GitHub build metadata into `data/changelog.json`.
+This dynamically fetches and **strictly separates** three source types in `data/changelog.json`:
+- **`official_patch_notes`** (`official`) — Official Blizzard patch notes & `d4guides.gg` official patch summaries
+- **`datamined`** (`datamined`) — `DiabloTools/d4data` GitHub build/file diffs & datamined findings
+- **`community_undocumented`** (`community_verified` / `community_reported`) — Stealth changes, hidden mechanics, and community-discovered bugs from Wowhead Diablo 4 RSS, Google News Diablo 4 community feed, `d4guides.gg` community news, or recorded directly via Gemini chat (`recordUndocumentedChange`).
 
 ### Roll Into Future Seasons (Season 17+) with Zero Code Changes
 All seasonal mechanics (containers, slotted items, keys, boss loot tables, crafting recipes, passives) are 100% data-driven. To roll into a new season:

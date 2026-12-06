@@ -1,11 +1,31 @@
-import { Changelog, ChangelogEntry, comparePatchVersions, DataStore } from "@d4-mcp/shared";
+import {
+  Changelog,
+  ChangelogEntry,
+  ChangelogVerificationStatus,
+  comparePatchVersions,
+  DataStore,
+} from "@d4-mcp/shared";
 import {
   BLIZZARD_D4_FEED_URL,
   D4GUIDES_PATCH_NOTES_URL,
+  detectClasses,
+  extractKeywords,
   FetchLike,
   syncBlizzardPatchNotes,
 } from "./blizzard-feed.js";
 import { D4DATA_GITHUB_REPO, syncD4DataMetadata } from "./d4data-sync.js";
+import { syncCommunityUndocumentedChanges } from "./community-sync.js";
+
+export interface UndocumentedChangeInput {
+  title: string;
+  summary: string;
+  category?: string;
+  classes?: string[];
+  patch?: string;
+  verificationStatus?: ChangelogVerificationStatus;
+  sourceName?: string;
+  sourceUrl?: string;
+}
 
 export interface SyncRunOptions {
   fetchImpl?: FetchLike;
@@ -13,7 +33,9 @@ export interface SyncRunOptions {
   includeSecondary?: boolean;
   skipPatchNotes?: boolean;
   skipD4Data?: boolean;
+  skipCommunity?: boolean;
   switchToSeason?: string;
+  recordUndocumentedChange?: UndocumentedChangeInput;
 }
 
 export interface SyncRunReport {
@@ -25,6 +47,11 @@ export interface SyncRunReport {
   buildId?: string;
   addedEntries: number;
   totalEntries: number;
+  countsBySourceType: {
+    official_patch_notes: number;
+    datamined: number;
+    community_undocumented: number;
+  };
   changedD4DataFiles: string[];
   sourcesUsed: string[];
   warnings: string[];
@@ -32,7 +59,10 @@ export interface SyncRunReport {
 }
 
 function dedupeKey(entry: ChangelogEntry): string {
-  return `${entry.patch.toLowerCase()}::${entry.title.toLowerCase().replace(/\s+/g, " ").trim()}`;
+  return `${entry.sourceType}::${entry.patch.toLowerCase()}::${entry.title
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim()}`;
 }
 
 export async function runSeasonDataSync(
@@ -104,6 +134,43 @@ export async function runSeasonDataSync(
     incomingEntries.push(...d4Result.entries);
   }
 
+  if (!options?.skipCommunity) {
+    const communityResult = await syncCommunityUndocumentedChanges({
+      fetchImpl: options?.fetchImpl,
+      fallbackPatch: nextVersion === "unknown" ? "latest" : nextVersion,
+    });
+    warnings.push(...communityResult.warnings);
+    for (const s of communityResult.sourcesUsed) sourcesUsed.add(s);
+    incomingEntries.push(...communityResult.entries);
+  }
+
+  if (options?.recordUndocumentedChange) {
+    const rec = options.recordUndocumentedChange;
+    const recPatch = rec.patch ?? (nextVersion === "unknown" ? "latest" : nextVersion);
+    const recCategory = rec.category ?? "Community & Undocumented Changes";
+    incomingEntries.push({
+      patch: recPatch,
+      date: new Date().toISOString().slice(0, 10),
+      category: recCategory,
+      classes: rec.classes?.length
+        ? rec.classes
+        : detectClasses(`${rec.title} ${rec.summary}`),
+      title: rec.title,
+      summary: rec.summary,
+      keywords: Array.from(
+        new Set([
+          "undocumented",
+          "community",
+          ...extractKeywords(rec.title, rec.summary, recCategory),
+        ])
+      ).slice(0, 10),
+      sourceType: "community_undocumented",
+      verificationStatus: rec.verificationStatus ?? "community_reported",
+      sourceName: rec.sourceName ?? "User / Community Reported",
+      sourceUrl: rec.sourceUrl,
+    });
+  }
+
   if (sourcesUsed.size === 0) {
     sourcesUsed.add(BLIZZARD_D4_FEED_URL);
     sourcesUsed.add(D4GUIDES_PATCH_NOTES_URL);
@@ -131,12 +198,13 @@ export async function runSeasonDataSync(
   });
 
   const syncedAt = new Date().toISOString();
+  const capped = mergedEntries.slice(0, 150);
   const nextChangelog: Changelog = {
     activeVersion: nextVersion,
     buildId: nextBuildId,
     lastSyncedAt: syncedAt,
     sources: Array.from(sourcesUsed),
-    entries: mergedEntries.slice(0, 100),
+    entries: capped,
   };
 
   await store.writeChangelog(nextChangelog);
@@ -150,6 +218,15 @@ export async function runSeasonDataSync(
     buildId: nextChangelog.buildId,
     addedEntries,
     totalEntries: nextChangelog.entries.length,
+    countsBySourceType: {
+      official_patch_notes: capped.filter(
+        (e) => e.sourceType === "official_patch_notes"
+      ).length,
+      datamined: capped.filter((e) => e.sourceType === "datamined").length,
+      community_undocumented: capped.filter(
+        (e) => e.sourceType === "community_undocumented"
+      ).length,
+    },
     changedD4DataFiles,
     sourcesUsed: nextChangelog.sources,
     warnings,

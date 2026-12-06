@@ -131,6 +131,7 @@ export interface FarmingPlan {
   craftingOpportunities: CraftingRecipe[];
   recommendedPassives: SeasonalPassive[];
   relevantPatchNotes: ChangelogEntry[];
+  relevantUndocumentedChanges: ChangelogEntry[];
 }
 
 function normalize(value: string): string {
@@ -806,23 +807,25 @@ export function buildFarmingPlan(
     })
   );
 
-  // 6. Relevant Patch Notes
+  // 6. Relevant Patch Notes (strictly separated: official vs. undocumented/datamined)
   const charClassNorm = normalize(character.meta.class);
   const topTerms = [
     charClassNorm,
     ...selected.slice(0, 3).map((s) => normalize(s.title)),
     ...gaps.gearGaps.slice(0, 2).map((g) => normalize(g.targetName)),
   ];
-  const relevantPatchNotes = changelog.entries
-    .filter((entry) => {
-      const classMatch = entry.classes.some(
-        (c) => normalize(c) === charClassNorm
-      );
-      const keywordMatch = entry.keywords.some((kw) =>
-        topTerms.some((term) => term.includes(normalize(kw)) || normalize(kw).includes(term))
-      );
-      return classMatch || keywordMatch;
-    })
+  const matchedChangelog = changelog.entries.filter((entry) => {
+    const classMatch = entry.classes.some((c) => normalize(c) === charClassNorm);
+    const keywordMatch = entry.keywords.some((kw) =>
+      topTerms.some((term) => term.includes(normalize(kw)) || normalize(kw).includes(term))
+    );
+    return classMatch || keywordMatch;
+  });
+  const relevantPatchNotes = matchedChangelog
+    .filter((entry) => entry.sourceType === "official_patch_notes")
+    .slice(0, 4);
+  const relevantUndocumentedChanges = matchedChangelog
+    .filter((entry) => entry.sourceType !== "official_patch_notes")
     .slice(0, 4);
 
   return {
@@ -857,5 +860,6 @@ export function buildFarmingPlan(
     craftingOpportunities,
     recommendedPassives,
     relevantPatchNotes,
+    relevantUndocumentedChanges,
   };
 }
