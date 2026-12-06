@@ -9,7 +9,7 @@ A local-first TypeScript monorepo exposing a **Streamable HTTP Model Context Pro
 ### Prerequisites
 1. **Node.js 22+** — [nodejs.org](https://nodejs.org/)
 2. *(Optional, for automatic screenshot ingestion)* **Any one Vision API key** — free tier or paid:
-   - **Google Gemini API key** ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) — recommended (`gemini-2.5-flash`)
+   - **Google Gemini API key** ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) — recommended (`gemini-3.5-flash-lite`)
    - *or* **OpenAI API key** (`gpt-4.1-mini`)
    - *or* **Anthropic API key** (`claude-sonnet-4-5`)
    - *(No local GPU or Ollama required!)*
@@ -78,14 +78,16 @@ The repo starts with an example Sorcerer in `data/character.json` and `data/buil
 
 Instead of dragging screenshots manually, bind a hotkey so capturing an item tooltip or stat sheet in-game automatically updates your character:
 
-#### ShareX (Recommended — separate hotkey just for Diablo 4)
+#### ShareX (Recommended — one-tap hotkey just for Diablo 4)
 1. Install [ShareX](https://getsharex.com/) (or `winget install ShareX.ShareX`).
 2. Open **ShareX → Hotkey settings → Add**.
-3. Pick a Diablo 4 capture hotkey (e.g., `Ctrl + Shift + D` or `F9`) and set **Task** to **Capture → Capture region**.
+3. Pick a Diablo 4 capture hotkey (e.g., `Ctrl + Shift + D` or `F9`) and set **Task** to:
+   - **Capture → Capture active window** *(Recommended — zero overlay, zero dragging! Just hover over an item tooltip or open your stat sheet and tap the hotkey once)*, **OR**
+   - **Capture → Capture region (Light)** *(snaps and closes immediately as soon as you release the mouse button; avoids ShareX's multi-region crop toolbar staying open)*.
 4. Click the gear icon on that hotkey:
    - **Task tab:** check **Override after capture settings** → enable **Save image to file** (uncheck Upload).
    - **Paths tab:** check **Override screenshots folder** → set **Custom screenshots folder** to your `<repo>\inbox\screenshots` path, and clear **Sub folder pattern** (leave it blank so images save directly inside `inbox\screenshots`, not dated subfolders).
-5. In Diablo 4 (Borderless Windowed mode), hover over a new drop, press your hotkey, drag around the tooltip, and release—`Diablo4-MCP.exe` logs `[ingested]` a few seconds later!
+5. In Diablo 4 (Borderless Windowed mode), hover over a new drop and press your hotkey—`Diablo4-MCP.exe` logs `[ingested]` a few seconds later!
 
 #### Greenshot
 1. Right-click the Greenshot tray icon → **Preferences → Output** → set **Storage location** to `<repo>\inbox\screenshots`.
@@ -128,7 +130,7 @@ Or drop a JSON file into `data/seasons/season-17/farms.json` and switch `data/se
 - **No network or PC exposure:** Tailscale Funnel / Cloudflare Tunnel only forwards HTTPS to this single Node app on port `8787`. No other ports, files, shell access, or Windows credentials are exposed. Closing the launcher stops both the server and the tunnel.
 - **Unguessable endpoint:** Your `MCP_PATH_PREFIX` has 128 bits of cryptographic randomness and is encrypted inside HTTPS. Unprefixed external probes to `/`, `/mcp`, and `/health` return `404`.
 - **Localhost-only ingest:** `/api/ingest/item` and `/api/ingest/state` reject any external/proxied request (`Tailscale-Funnel-Request`, `CF-Connecting-IP`, `X-Forwarded-For`, etc.) with `403` and require `INGEST_API_KEY` (`401`).
-- **Keep your personal state private if pushing forks:** `.env` and `Diablo4-MCP.exe` are gitignored. If you customize `data/character.json` and later `git push` changes back to GitHub, avoid committing your personal character file if you want to keep starter templates clean for others.
+- **Personal state stays private & gitignored:** `.env`, `Diablo4-MCP.exe`, `data/character.json`, and `data/build-target.json` are all gitignored. Clean starter templates live in `data/character.example.json` and `data/build-target.example.json` and auto-copy on first setup—so your gear changes never appear in `git status` and never overwrite a friend's character on `git pull`.
 
 ---
 

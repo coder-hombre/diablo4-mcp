@@ -3,6 +3,8 @@ dist/
 .env
 *.log
 Diablo4-MCP.exe
+data/character.json
+data/build-target.json
 inbox/screenshots/*
 !inbox/screenshots/.gitkeep
 inbox/processed/*

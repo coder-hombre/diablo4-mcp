@@ -58,10 +58,17 @@ function mockOpenAiResponse(content: string): VisionFetchLike {
 }
 
 describe("Local vision ingest & build importer", () => {
-  it("auto-detects Gemini, OpenAI, and Anthropic providers from API keys without requiring Ollama", () => {
-    const gemini = resolveVisionConfig(undefined, { GEMINI_API_KEY: "gem-key" });
+  it("auto-detects Gemini, OpenAI, and Anthropic providers from API keys even when blank override env vars exist", () => {
+    const gemini = resolveVisionConfig(undefined, {
+      VISION_PROVIDER: "auto",
+      GEMINI_API_KEY: "gem-key",
+      VISION_API_KEY: "",
+      VISION_MODEL: "",
+      VISION_API_BASE_URL: "",
+    });
     expect(gemini.provider).toBe("gemini");
-    expect(gemini.model).toBe("gemini-2.5-flash");
+    expect(gemini.model).toBe("gemini-3.5-flash-lite");
+    expect(gemini.baseUrl).toBe("https://generativelanguage.googleapis.com/v1beta");
     expect(gemini.apiKey).toBe("gem-key");
 
     const openai = resolveVisionConfig(undefined, { OPENAI_API_KEY: "sk-key" });
@@ -83,7 +90,7 @@ describe("Local vision ingest & build importer", () => {
     const payload = await parseScreenshotWithVision(imagePath, {
       provider: "gemini",
       apiKey: "test-gemini-key",
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       fetchImpl: async (input, init) => {
         calledUrl = input.toString();
         apiKeyHeader = (init?.headers as Record<string, string>)["x-goog-api-key"] ?? "";
@@ -120,7 +127,7 @@ describe("Local vision ingest & build importer", () => {
       },
     });
 
-    expect(calledUrl).toContain("/models/gemini-2.5-flash:generateContent");
+    expect(calledUrl).toContain("/models/gemini-3.5-flash-lite:generateContent");
     expect(apiKeyHeader).toBe("test-gemini-key");
     expect(payload.kind).toBe("gear_tooltip");
     if (payload.kind === "gear_tooltip") {

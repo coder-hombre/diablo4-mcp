@@ -25,7 +25,7 @@ export interface ResolvedVisionConfig {
 }
 
 const DEFAULT_MODELS: Record<VisionProvider, string> = {
-  gemini: "gemini-2.5-flash",
+  gemini: "gemini-3.5-flash-lite",
   openai: "gpt-4.1-mini",
   anthropic: "claude-sonnet-4-5",
   ollama: "qwen2.5vl:7b",
@@ -110,17 +110,19 @@ function inferMimeType(filePath: string): string {
   return "image/png";
 }
 
+function nonEmpty(...values: Array<string | undefined>): string {
+  for (const v of values) {
+    const trimmed = v?.trim();
+    if (trimmed) return trimmed;
+  }
+  return "";
+}
+
 export function resolveVisionConfig(
   options?: VisionClientOptions,
   env: Record<string, string | undefined> = process.env
 ): ResolvedVisionConfig {
-  const requested = (
-    options?.provider ??
-    env.VISION_PROVIDER ??
-    "auto"
-  )
-    .trim()
-    .toLowerCase();
+  const requested = nonEmpty(options?.provider, env.VISION_PROVIDER, "auto").toLowerCase();
 
   let provider: VisionProvider;
   if (
@@ -139,7 +141,7 @@ export function resolveVisionConfig(
       provider = "openai";
     } else if (env.ANTHROPIC_API_KEY?.trim()) {
       provider = "anthropic";
-    } else if (options?.baseUrl || env.VISION_API_BASE_URL?.trim()) {
+    } else if (nonEmpty(options?.baseUrl, env.VISION_API_BASE_URL)) {
       provider = "custom";
     } else {
       throw new Error(
@@ -159,12 +161,7 @@ export function resolveVisionConfig(
             ? "ollama"
             : undefined;
 
-  const apiKey = (
-    options?.apiKey ??
-    env.VISION_API_KEY?.trim() ??
-    providerSpecificKey?.trim() ??
-    ""
-  ).trim();
+  const apiKey = nonEmpty(options?.apiKey, env.VISION_API_KEY, providerSpecificKey);
 
   if (!apiKey && provider !== "ollama") {
     const expectedVar =
@@ -180,16 +177,13 @@ export function resolveVisionConfig(
     );
   }
 
-  const baseUrl = (
-    options?.baseUrl ??
-    env.VISION_API_BASE_URL?.trim() ??
+  const baseUrl = nonEmpty(
+    options?.baseUrl,
+    env.VISION_API_BASE_URL,
     DEFAULT_BASE_URLS[provider]
   ).replace(/\/+$/, "");
 
-  const model =
-    options?.model ??
-    env.VISION_MODEL?.trim() ??
-    DEFAULT_MODELS[provider];
+  const model = nonEmpty(options?.model, env.VISION_MODEL, DEFAULT_MODELS[provider]);
 
   return {
     provider,

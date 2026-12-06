@@ -5,6 +5,19 @@ import path from "node:path";
 const envPath = path.resolve(".env");
 const force = process.argv.includes("--force");
 
+// Ensure local gitignored character & build-target JSON files exist from templates
+for (const [exampleFile, liveFile] of [
+  ["data/character.example.json", "data/character.json"],
+  ["data/build-target.example.json", "data/build-target.json"],
+]) {
+  const src = path.resolve(exampleFile);
+  const dest = path.resolve(liveFile);
+  if (!fs.existsSync(dest) && fs.existsSync(src)) {
+    fs.copyFileSync(src, dest);
+    console.log(`Initialized ${liveFile} from ${exampleFile}`);
+  }
+}
+
 if (fs.existsSync(envPath) && !force) {
   console.log(".env already exists. Pass --force to regenerate it (this will replace your secrets).");
   process.exit(0);
@@ -35,7 +48,7 @@ OPENAI_API_KEY=
 ANTHROPIC_API_KEY=
 
 # Optional overrides (leave blank to use provider defaults:
-#   gemini -> gemini-2.5-flash, openai -> gpt-4.1-mini, anthropic -> claude-sonnet-4-5)
+#   gemini -> gemini-3.5-flash-lite, openai -> gpt-4.1-mini, anthropic -> claude-sonnet-4-5)
 VISION_MODEL=
 VISION_API_BASE_URL=
 VISION_API_KEY=

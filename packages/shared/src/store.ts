@@ -78,8 +78,16 @@ export class DataStore {
     return path.join(this.dataDir, "character.json");
   }
 
+  public get characterExamplePath(): string {
+    return path.join(this.dataDir, "character.example.json");
+  }
+
   public get buildTargetPath(): string {
     return path.join(this.dataDir, "build-target.json");
+  }
+
+  public get buildTargetExamplePath(): string {
+    return path.join(this.dataDir, "build-target.example.json");
   }
 
   public get activeSeasonPath(): string {
@@ -98,8 +106,16 @@ export class DataStore {
   }
 
   public async readCharacter(): Promise<CharacterState> {
-    const raw = await readJsonFile(this.characterPath);
-    return CharacterSchema.parse(raw);
+    try {
+      const raw = await readJsonFile(this.characterPath);
+      return CharacterSchema.parse(raw);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
+        const rawExample = await readJsonFile(this.characterExamplePath);
+        return CharacterSchema.parse(rawExample);
+      }
+      throw error;
+    }
   }
 
   public async writeCharacter(character: CharacterState): Promise<CharacterState> {
@@ -223,8 +239,16 @@ export class DataStore {
   }
 
   public async readBuildTarget(): Promise<BuildTarget> {
-    const raw = await readJsonFile(this.buildTargetPath);
-    return BuildTargetSchema.parse(raw);
+    try {
+      const raw = await readJsonFile(this.buildTargetPath);
+      return BuildTargetSchema.parse(raw);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
+        const rawExample = await readJsonFile(this.buildTargetExamplePath);
+        return BuildTargetSchema.parse(rawExample);
+      }
+      throw error;
+    }
   }
 
   public async writeBuildTarget(buildTarget: BuildTarget): Promise<BuildTarget> {

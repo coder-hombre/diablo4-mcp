@@ -19,6 +19,11 @@ async function makeTempDataDir(): Promise<string> {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "d4-mcp-s17-"));
   tempDirs.push(dir);
   await fs.cp(seedDataDir, dir, { recursive: true });
+  await fs.copyFile(path.join(dir, "character.example.json"), path.join(dir, "character.json"));
+  await fs.copyFile(
+    path.join(dir, "build-target.example.json"),
+    path.join(dir, "build-target.json")
+  );
   return dir;
 }
 

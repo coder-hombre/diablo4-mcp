@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzeGaps, buildFarmingPlan, DataStore } from "@d4-mcp/shared";
@@ -6,9 +8,29 @@ import { analyzeGaps, buildFarmingPlan, DataStore } from "@d4-mcp/shared";
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const seedDataDir = path.join(rootDir, "data");
 
+const tempDirs: string[] = [];
+
+async function makeFixtureStore(): Promise<DataStore> {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "d4-mcp-planner-"));
+  tempDirs.push(dir);
+  await fs.cp(seedDataDir, dir, { recursive: true });
+  await fs.copyFile(path.join(dir, "character.example.json"), path.join(dir, "character.json"));
+  await fs.copyFile(
+    path.join(dir, "build-target.example.json"),
+    path.join(dir, "build-target.json")
+  );
+  return new DataStore(dir);
+}
+
+afterEach(async () => {
+  while (tempDirs.length > 0) {
+    await fs.rm(tempDirs.pop()!, { recursive: true, force: true });
+  }
+});
+
 describe("Gap analysis & farming planner", () => {
   it("detects missing target Uniques/Mythics, IP deficits, seasonal gaps, and skips locked slots", async () => {
-    const store = new DataStore(seedDataDir);
+    const store = await makeFixtureStore();
     const [character, buildTarget] = await Promise.all([
       store.readCharacter(),
       store.readBuildTarget(),
@@ -37,7 +59,7 @@ describe("Gap analysis & farming planner", () => {
   });
 
   it("ranks bossing, key spending, and Torment tiers accurately across focus modes", async () => {
-    const store = new DataStore(seedDataDir);
+    const store = await makeFixtureStore();
     const [character, buildTarget, farms, changelog] = await Promise.all([
       store.readCharacter(),
       store.readBuildTarget(),

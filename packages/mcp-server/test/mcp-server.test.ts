@@ -27,6 +27,14 @@ async function startTestServer(options?: {
 }): Promise<RunningServer> {
   const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "d4-mcp-http-"));
   await fs.cp(seedDataDir, dataDir, { recursive: true });
+  await fs.copyFile(
+    path.join(dataDir, "character.example.json"),
+    path.join(dataDir, "character.json")
+  );
+  await fs.copyFile(
+    path.join(dataDir, "build-target.example.json"),
+    path.join(dataDir, "build-target.json")
+  );
 
   const { app, mcpEndpoint } = createServerApp({
     dataDir,
