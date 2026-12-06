@@ -1,0 +1,24 @@
+{
+  "name": "@d4-mcp/sync-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "sync": "tsx src/cli.ts",
+    "import-season": "tsx src/import-season-cli.ts"
+  },
+  "dependencies": {
+    "@d4-mcp/shared": "*",
+    "dotenv": "^16.4.7",
+    "zod": "^3.24.2"
+  }
+}

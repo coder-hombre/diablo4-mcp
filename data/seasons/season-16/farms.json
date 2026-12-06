@@ -1,0 +1,419 @@
+{
+  "seasonId": "season-16",
+  "seasonName": "Season of Tyrael's Gambit",
+  "schemaVersion": 1,
+  "maxItemPowerByTorment": {
+    "1": 800,
+    "2": 800,
+    "3": 800,
+    "4": 800
+  },
+  "activities": [
+    {
+      "id": "lair-boss-rotation",
+      "name": "Lair Boss Farming (Initiate & Greater Lairs)",
+      "category": "bossing",
+      "clearSpeed": "fast",
+      "minTormentTier": 1,
+      "recommendedTormentRule": "use_boss_comfort_tier",
+      "keyCost": { "regularLairKeys": 12 },
+      "reliableDrops": [
+        "Targeted Class Uniques",
+        "Greater Lair Keys",
+        "Runes",
+        "Ancestral Uniques"
+      ],
+      "rngDrops": [
+        "Mythic Uniques",
+        "Belial Ambush (Superior Lair Keys)",
+        "Multi-GA Uniques"
+      ],
+      "tags": ["uniques", "bossing", "keys", "mythics"],
+      "notes": "Higher Torment tiers add extra Unique drop slots per hoard. Run at comfortableBossTormentTier for fast kills per minute."
+    },
+    {
+      "id": "belial-exalted-lair",
+      "name": "Belial, Lord of Lies (Exalted Lair)",
+      "category": "bossing",
+      "clearSpeed": "fast",
+      "minTormentTier": 1,
+      "recommendedTormentRule": "use_boss_comfort_tier",
+      "keyCost": { "superiorLairKeys": 2 },
+      "reliableDrops": [
+        "Selectable Boss Loot Table Hoard",
+        "Guaranteed Ancestral Unique on Torment 2+",
+        "High Mythic Unique Chance"
+      ],
+      "rngDrops": [
+        "Harlequin Crest",
+        "Ring of Starless Skies",
+        "Multi-GA Targeted Uniques"
+      ],
+      "tags": ["bossing", "mythics", "uniques", "keys", "belial"],
+      "notes": "Lets you select any Lair Boss loot pool (e.g., Lord Zir for Fractured Winterglass) while preserving top-tier Mythic drop odds."
+    },
+    {
+      "id": "mephisto-pinnacle",
+      "name": "Mephisto Pinnacle Encounter (Crux Sanctum)",
+      "category": "bossing",
+      "clearSpeed": "medium",
+      "minTormentTier": 2,
+      "recommendedTormentRule": "use_boss_comfort_tier",
+      "keyCost": { "cruxes": 2 },
+      "reliableDrops": [
+        "High-Tier Seals & Charms",
+        "Horadric Cube Catalysts",
+        "Guaranteed Ancestral Uniques"
+      ],
+      "rngDrops": [
+        "Mythic Uniques",
+        "Tier 3+ Set Seals",
+        "Resplendent Sparks (first seasonal clear)"
+      ],
+      "tags": ["bossing", "seasonal", "mythics", "cruxes", "mephisto"],
+      "notes": "Best combined source of Mythic rolls and Tier 3+ seasonal Seals/Charms."
+    },
+    {
+      "id": "twin-reapers-fractured-peaks",
+      "name": "Twin Reapers Hunt (Fractured Peaks)",
+      "category": "seasonal",
+      "clearSpeed": "fast",
+      "minTormentTier": 1,
+      "recommendedTormentRule": "use_general_torment_tier",
+      "reliableDrops": [
+        "Seasonal Seals & Charms",
+        "Charm Tributes",
+        "Regular & Greater Lair Keys",
+        "War Plans Progress"
+      ],
+      "rngDrops": [
+        "Tier 3 Set Charms",
+        "Cruxes",
+        "Ancestral Legendaries"
+      ],
+      "tags": ["seasonal", "keys", "charms", "seals", "open-world"],
+      "notes": "High density seasonal loop in Fractured Peaks; ideal when low on Charm Tributes or filling out Talisman sets."
+    },
+    {
+      "id": "kurast-undercity-charms",
+      "name": "Kurast Undercity (Charm Tributes & Bargains)",
+      "category": "seasonal",
+      "clearSpeed": "fast",
+      "minTormentTier": 1,
+      "recommendedTormentRule": "use_general_torment_tier",
+      "keyCost": { "charmTributes": 1 },
+      "reliableDrops": [
+        "Targeted Seasonal Set Charms & Seals",
+        "Targeted Legendary Slot Drops (via Bargains)",
+        "Masterworking Materials"
+      ],
+      "rngDrops": [
+        "Tier 3 Set Charms",
+        "Ancestral Multi-GA Legendaries",
+        "Passive-Rank Amulets"
+      ],
+      "tags": ["seasonal", "targeted-gear", "tributes", "charms", "amulet", "gloves", "offhand"],
+      "notes": "Spend Charm Tributes at Attunement Rank 4 for deterministic seasonal set completion; pair with Bargains to target Legendaries or passive-rank Amulets."
+    },
+    {
+      "id": "infernal-hordes-10-wave",
+      "name": "Infernal Hordes (10-Wave Compass)",
+      "category": "endgame",
+      "clearSpeed": "medium",
+      "minTormentTier": 1,
+      "recommendedTormentRule": "use_general_torment_tier",
+      "keyCost": { "infernalCompasses": 1 },
+      "reliableDrops": [
+        "Obducite (Masterworking Materials)",
+        "Guaranteed Greater Affix Equipment Chest",
+        "Large Gold Payouts"
+      ],
+      "rngDrops": [
+        "Ancestral Legendaries (Gloves, Offhand, Rings, Weapons)",
+        "Scrolls of Restoration"
+      ],
+      "tags": ["masterworking", "gear", "gold", "ancestrals", "hordes"],
+      "notes": "10-wave Compasses maximize Aether per run. Open the 200-Aether Spoils of Greater Equipment chest first for guaranteed GA Legendaries, then pour remaining Aether into Spoils of Materials (Obducite)."
+    },
+    {
+      "id": "helltide-and-whispers",
+      "name": "Helltide Tortured Gifts & Tree of Whispers",
+      "category": "targeted-gear",
+      "clearSpeed": "fast",
+      "minTormentTier": 1,
+      "recommendedTormentRule": "use_general_torment_tier",
+      "reliableDrops": [
+        "Regular Lair Keys (Living Steel / Malignant Hearts)",
+        "Targeted Slot Legendary Chests",
+        "Murmuring Obols",
+        "Gold & Crafting Mats"
+      ],
+      "rngDrops": [
+        "Ancestral Legendaries",
+        "Infernal Compasses",
+        "Tributes"
+      ],
+      "tags": ["keys", "targeted-gear", "obols", "gloves", "offhand", "ring", "amulet"],
+      "notes": "Reliable zero-key loop to restock Lair Keys while opening slot-specific Tortured Gifts."
+    }
+  ],
+  "bossLootTables": [
+    {
+      "bossName": "Lord Zir",
+      "tier": "Initiate Lair",
+      "location": "The Darkened Way (Fractured Peaks)",
+      "keyType": "regularLairKeys",
+      "keyCost": 12,
+      "targetUniques": [
+        "Fractured Winterglass",
+        "Raiment of the Infinite",
+        "Esadora's Overflowing Cameo",
+        "Temerity",
+        "Arreat's Bearing"
+      ],
+      "bonusDrops": ["Greater Lair Keys", "Mythic Uniques (low chance)"]
+    },
+    {
+      "bossName": "Varshan",
+      "tier": "Initiate Lair",
+      "location": "Malignant Burrow (Hawezar)",
+      "keyType": "regularLairKeys",
+      "keyCost": 12,
+      "targetUniques": [
+        "Tal Rasha's Iridescent Loop",
+        "Raiment of the Infinite",
+        "Staff of Endless Rage",
+        "Esu's Heirloom"
+      ],
+      "bonusDrops": ["Greater Lair Keys", "Mythic Uniques (low chance)"]
+    },
+    {
+      "bossName": "Grigoire, The Galvanic Saint",
+      "tier": "Initiate Lair",
+      "location": "Hall of the Penitent (Dry Steppes)",
+      "keyType": "regularLairKeys",
+      "keyCost": 12,
+      "targetUniques": [
+        "Axial Conduit",
+        "Gloves of the Illuminator",
+        "Staff of Lam Esen",
+        "Iceheart Brais"
+      ],
+      "bonusDrops": ["Greater Lair Keys", "Mythic Uniques (low chance)"]
+    },
+    {
+      "bossName": "The Beast in the Ice",
+      "tier": "Initiate Lair",
+      "location": "Glacial Fissure (Fractured Peaks)",
+      "keyType": "regularLairKeys",
+      "keyCost": 12,
+      "targetUniques": [
+        "Starfall Coronet",
+        "Fists of Fate",
+        "The Oculus",
+        "Esu's Heirloom"
+      ],
+      "bonusDrops": ["Greater Lair Keys", "Mythic Uniques (low chance)"]
+    },
+    {
+      "bossName": "Duriel, King of Maggots",
+      "tier": "Greater Lair",
+      "location": "Gaping Crevasse (Kehjistan)",
+      "keyType": "greaterLairKeys",
+      "keyCost": 3,
+      "targetUniques": [
+        "Tibault's Will",
+        "Flickerstep",
+        "Blue Rose",
+        "Harlequin Crest",
+        "Ring of Starless Skies",
+        "Shroud of False Death"
+      ],
+      "bonusDrops": ["Superior Lair Keys (Belial Ambush)", "High Mythic Drop Rate"]
+    },
+    {
+      "bossName": "Andariel, Maiden of Anguish",
+      "tier": "Greater Lair",
+      "location": "Hanged Man's Hall (Kehjistan)",
+      "keyType": "greaterLairKeys",
+      "keyCost": 3,
+      "targetUniques": [
+        "Tibault's Will",
+        "Flickerstep",
+        "Flamescar",
+        "Harlequin Crest",
+        "Ring of Starless Skies",
+        "Heir of Perdition"
+      ],
+      "bonusDrops": ["Superior Lair Keys (Belial Ambush)", "High Mythic Drop Rate"]
+    },
+    {
+      "bossName": "Belial, Lord of Lies",
+      "tier": "Exalted Lair",
+      "location": "Palace of the Deceiver (Kehjistan)",
+      "keyType": "superiorLairKeys",
+      "keyCost": 2,
+      "targetUniques": [
+        "Any Lair Boss Pool (Selectable)",
+        "Fractured Winterglass",
+        "Tal Rasha's Iridescent Loop",
+        "Tibault's Will",
+        "Harlequin Crest",
+        "Ring of Starless Skies",
+        "Shroud of False Death"
+      ],
+      "bonusDrops": ["Guaranteed Ancestral Unique (T2+)", "Highest Mythic Unique Rate"]
+    },
+    {
+      "bossName": "Mephisto, Lord of Hatred",
+      "tier": "Pinnacle",
+      "location": "Crux Sanctum (Nahantu)",
+      "keyType": "cruxes",
+      "keyCost": 2,
+      "targetUniques": [
+        "Harlequin Crest",
+        "Ring of Starless Skies",
+        "Heir of Perdition",
+        "Shroud of False Death",
+        "Crown of Lucion"
+      ],
+      "bonusDrops": ["Tier 3+ Seasonal Seals & Charms", "Horadric Cube Catalysts"]
+    }
+  ],
+  "targetedSlotFarms": [
+    {
+      "slot": "helm",
+      "methods": [
+        "Belial / Duriel / Andariel / Mephisto for Mythic Helms (Harlequin Crest)",
+        "Purveyor of Curiosities (Obols -> Helms)",
+        "Helltide Tortured Gift of Protection"
+      ],
+      "recommendedCurrency": "superiorLairKeys"
+    },
+    {
+      "slot": "amulet",
+      "methods": [
+        "Lord Zir or Belial (select Lord Zir hoard) for Fractured Winterglass",
+        "Kurast Undercity with Passive-Skill Bargain for Legendary Amulets",
+        "Purveyor of Curiosities (Obols -> Amulets)"
+      ],
+      "recommendedCurrency": "regularLairKeys"
+    },
+    {
+      "slot": "gloves",
+      "methods": [
+        "Purveyor of Curiosities (Obols -> Gloves, cheapest slot for Ancestral Legendaries)",
+        "Infernal Hordes 200-Aether Equipment Chest",
+        "Kurast Undercity Armor Bargain"
+      ],
+      "recommendedCurrency": "obols"
+    },
+    {
+      "slot": "offhand",
+      "methods": [
+        "Purveyor of Curiosities (Obols -> Focus/Offhand)",
+        "Infernal Hordes Spoils of Greater Equipment",
+        "Helltide Tortured Gift of Weaponry"
+      ],
+      "recommendedCurrency": "obols"
+    },
+    {
+      "slot": "ring1",
+      "methods": [
+        "Varshan or Belial (select Varshan hoard) for Tal Rasha's Iridescent Loop",
+        "Purveyor of Curiosities (Obols -> Rings)"
+      ],
+      "recommendedCurrency": "regularLairKeys"
+    },
+    {
+      "slot": "ring2",
+      "methods": [
+        "Belial / Duriel / Andariel / Mephisto for Ring of Starless Skies",
+        "Purveyor of Curiosities (Obols -> Rings)",
+        "Infernal Hordes Spoils of Greater Equipment"
+      ],
+      "recommendedCurrency": "greaterLairKeys"
+    },
+    {
+      "slot": "pants",
+      "methods": [
+        "Duriel / Andariel / Belial for Tibault's Will",
+        "Purveyor of Curiosities (Obols -> Pants)"
+      ],
+      "recommendedCurrency": "greaterLairKeys"
+    },
+    {
+      "slot": "weapon",
+      "methods": [
+        "Infernal Hordes 200-Aether Equipment Chest",
+        "Purveyor of Curiosities (Obols -> Wands)",
+        "Helltide Tortured Gift of Heavy Weaponry"
+      ],
+      "recommendedCurrency": "infernalCompasses"
+    }
+  ],
+  "craftingRecipes": [
+    {
+      "id": "horadric-set-reforge",
+      "name": "Horadric Cube: Targeted Set Charm Transmute",
+      "station": "Horadric Cube",
+      "inputs": ["3x Any Seasonal Charms", "1x Horadric Catalyst", "5,000,000 Gold"],
+      "output": "1x Random Tier 2-3 Charm of a chosen Set Tag (e.g. Tal Rasha's Threefold Way)",
+      "tags": ["seasonal", "charms", "set-completion"]
+    },
+    {
+      "id": "horadric-key-upgrade",
+      "name": "Horadric Cube: Lair Key Transmutation",
+      "station": "Horadric Cube",
+      "inputs": ["24x Regular Lair Keys", "1,000,000 Gold"],
+      "output": "3x Greater Lair Keys",
+      "tags": ["keys", "bossing"]
+    },
+    {
+      "id": "mythic-targeted-craft",
+      "name": "Jeweler: Targeted Mythic Unique Craft",
+      "station": "Jeweler",
+      "inputs": ["2x Resplendent Sparks", "Required Legendary/Rare/Magic Runes", "50,000,000 Gold"],
+      "output": "Specific Mythic Unique (e.g., Harlequin Crest or Ring of Starless Skies)",
+      "tags": ["mythics", "helm", "ring2", "sparks"]
+    },
+    {
+      "id": "mythic-random-cache",
+      "name": "Blacksmith: Random Mythic Unique Cache",
+      "station": "Blacksmith",
+      "inputs": ["2x Resplendent Sparks", "50,000,000 Gold"],
+      "output": "1x Random Ancestral Mythic Unique",
+      "tags": ["mythics", "sparks"]
+    }
+  ],
+  "seasonalPassives": [
+    {
+      "id": "war-plan-boss-hunters",
+      "group": "War Plans Tactics",
+      "name": "Tactic: Vanguard's Hoard",
+      "effect": "Increases Greater and Superior Lair Key drops from Twin Reapers and Helltide Commanders by 25%.",
+      "recommendedFor": ["keys", "bossing"]
+    },
+    {
+      "id": "war-plan-horadric-seeker",
+      "group": "War Plans Tactics",
+      "name": "Tactic: Horadric Attunement",
+      "effect": "Kurast Undercity Charm Tributes have an extra guaranteed roll for matching Set Tags.",
+      "recommendedFor": ["seasonal", "charms"]
+    },
+    {
+      "id": "tyraels-boon-hordes",
+      "group": "Tyrael's Boons",
+      "name": "Boon of Radiant Obducite",
+      "effect": "+30% Obducite from Infernal Hordes Spoils of Materials and Nightmare Dungeons.",
+      "recommendedFor": ["masterworking", "gear"]
+    },
+    {
+      "id": "tyraels-boon-crux",
+      "group": "Tyrael's Boons",
+      "name": "Boon of the Sanctum",
+      "effect": "Twin Reapers and Belial have increased chance to drop Mephisto Cruxes and Tier 3 Seals.",
+      "recommendedFor": ["seasonal", "bossing", "mythics"]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "diablo4-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@d4-mcp/shared && npm run build --workspace=@d4-mcp/sync-engine && npm run build --workspace=@d4-mcp/local-ingest && npm run build --workspace=@d4-mcp/mcp-server",
+    "dev": "npm run dev --workspace=@d4-mcp/mcp-server",
+    "start": "npm run start --workspace=@d4-mcp/mcp-server",
+    "sync": "npm run sync --workspace=@d4-mcp/sync-engine --",
+    "import-season": "npm run import-season --workspace=@d4-mcp/sync-engine --",
+    "ingest": "npm run ingest --workspace=@d4-mcp/local-ingest --",
+    "watch": "npm run watch --workspace=@d4-mcp/local-ingest",
+    "import-build": "npm run import-build --workspace=@d4-mcp/local-ingest --",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "npm run build",
+    "init-env": "node scripts/init-env.mjs",
+    "build:exe": "node scripts/launcher/make-icon.mjs && powershell -NoProfile -ExecutionPolicy Bypass -Command \"& 'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe' /nologo /target:exe /optimize+ /win32icon:scripts\\launcher\\d4-mcp.ico /out:Diablo4-MCP.exe scripts\\launcher\\Diablo4McpLauncher.cs\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

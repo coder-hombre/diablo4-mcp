@@ -1,0 +1,25 @@
+{
+  "name": "@d4-mcp/local-ingest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "ingest": "tsx src/cli.ts ingest",
+    "watch": "tsx src/cli.ts watch",
+    "import-build": "tsx src/cli.ts import-build"
+  },
+  "dependencies": {
+    "@d4-mcp/shared": "*",
+    "dotenv": "^16.4.7",
+    "zod": "^3.24.2"
+  }
+}

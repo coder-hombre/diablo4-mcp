@@ -1,0 +1,141 @@
+{
+  "buildName": "Tal Rasha Lightning Spear Sorcerer",
+  "class": "Sorcerer",
+  "priorityOrder": [
+    "amulet",
+    "helm",
+    "ring2",
+    "offhand",
+    "seasonal",
+    "gloves",
+    "pants",
+    "weapon",
+    "ring1",
+    "chest",
+    "boots"
+  ],
+  "slots": {
+    "helm": {
+      "name": "Harlequin Crest",
+      "rarity": "Mythic",
+      "minItemPower": 800,
+      "requiredAffixes": ["Cooldown Reduction", "Maximum Life"],
+      "preferredGreaterAffixes": ["Cooldown Reduction"],
+      "minMasterworkLevel": 12,
+      "priority": 1,
+      "notes": "BiS Mythic for +4 All Skills and massive CDR; farm via Belial / Duriel / Andariel / Mephisto or Resplendent Spark craft."
+    },
+    "chest": {
+      "name": "Raiment of the Infinite",
+      "rarity": "Unique",
+      "minItemPower": 800,
+      "requiredAffixes": ["Glass Cannon", "Intelligence"],
+      "preferredGreaterAffixes": ["Glass Cannon"],
+      "minMasterworkLevel": 8,
+      "priority": 10,
+      "notes": "Already strong 1GA 800 IP roll."
+    },
+    "gloves": {
+      "name": "Ancestral Crit/AS Gloves",
+      "rarity": "Legendary",
+      "minItemPower": 800,
+      "requiredAffixes": ["Critical Strike Chance", "Attack Speed", "Critical Strike Damage"],
+      "preferredGreaterAffixes": ["Attack Speed", "Critical Strike Chance"],
+      "requiredAspect": "Aspect of Shredding Blades",
+      "minMasterworkLevel": 8,
+      "priority": 5
+    },
+    "pants": {
+      "name": "Tibault's Will",
+      "rarity": "Unique",
+      "minItemPower": 800,
+      "requiredAffixes": ["Maximum Resource", "Damage Reduction"],
+      "preferredGreaterAffixes": ["Maximum Resource"],
+      "minMasterworkLevel": 8,
+      "priority": 6
+    },
+    "boots": {
+      "name": "Flickerstep",
+      "rarity": "Unique",
+      "minItemPower": 800,
+      "requiredAffixes": ["Movement Speed"],
+      "preferredGreaterAffixes": ["Movement Speed"],
+      "minMasterworkLevel": 8,
+      "priority": 11
+    },
+    "amulet": {
+      "name": "Fractured Winterglass",
+      "rarity": "Unique",
+      "minItemPower": 800,
+      "requiredAffixes": ["Conjuration Mastery", "Cooldown Reduction"],
+      "preferredGreaterAffixes": ["Conjuration Mastery", "Cooldown Reduction"],
+      "minMasterworkLevel": 12,
+      "priority": 1,
+      "notes": "Highest-impact build enabler; target Lord Zir or Belial hoard selector."
+    },
+    "ring1": {
+      "name": "Tal Rasha's Iridescent Loop",
+      "rarity": "Unique",
+      "minItemPower": 800,
+      "requiredAffixes": ["Cooldown Reduction", "Non-Physical Damage"],
+      "preferredGreaterAffixes": ["Cooldown Reduction"],
+      "minMasterworkLevel": 12,
+      "priority": 8
+    },
+    "ring2": {
+      "name": "Ring of Starless Skies",
+      "rarity": "Mythic",
+      "minItemPower": 800,
+      "requiredAffixes": ["Attack Speed", "Critical Strike Chance"],
+      "preferredGreaterAffixes": ["Attack Speed"],
+      "minMasterworkLevel": 12,
+      "priority": 2,
+      "notes": "Secondary Mythic target; until then upgrade Legendary ring to 800 IP with Crit Chance + Attack Speed."
+    },
+    "weapon": {
+      "name": "Ancestral Wand",
+      "rarity": "Legendary",
+      "minItemPower": 800,
+      "requiredAffixes": ["Intelligence", "Critical Strike Damage", "Maximum Life"],
+      "preferredGreaterAffixes": ["Critical Strike Damage"],
+      "requiredAspect": "Aspect of Control",
+      "minMasterworkLevel": 12,
+      "priority": 7
+    },
+    "offhand": {
+      "name": "Ancestral Focus",
+      "rarity": "Legendary",
+      "minItemPower": 800,
+      "requiredAffixes": ["Cooldown Reduction", "Critical Strike Chance", "Intelligence"],
+      "preferredGreaterAffixes": ["Cooldown Reduction"],
+      "requiredAspect": "Storm Swell Aspect",
+      "minMasterworkLevel": 8,
+      "priority": 3
+    }
+  },
+  "seasonalGoals": [
+    {
+      "id": "goal-tal-rasha-set",
+      "description": "Complete 3-piece Tal Rasha's Threefold Way Seal/Charm set at Tier 3+",
+      "setTag": "Tal Rasha's Threefold Way",
+      "requiredCount": 3,
+      "minTier": 3,
+      "priority": 2
+    },
+    {
+      "id": "goal-fill-talisman",
+      "description": "Fill all 5 slots in Horadric Talisman with Tier 2+ Charms/Seals",
+      "containerId": "talisman-main",
+      "requiredCount": 5,
+      "minTier": 2,
+      "priority": 4
+    }
+  ],
+  "statTargets": {
+    "armor": 1000,
+    "resistancesMin": 70,
+    "cooldownReduction": 55,
+    "critChance": 65
+  },
+  "notes": "Prioritize Fractured Winterglass and Harlequin Crest first, then finish Tal Rasha's Threefold Way set bonus and cap armor/poison/shadow resistances before pushing Torment 4 bosses."
+}

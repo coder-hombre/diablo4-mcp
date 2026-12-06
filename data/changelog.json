@@ -1,0 +1,259 @@
+{
+  "activeVersion": "3.3.0",
+  "buildId": "3.3.0.74415",
+  "lastSyncedAt": "2026-12-06T21:17:59.389Z",
+  "sources": [
+    "https://news.blizzard.com/en-us/feed/diablo-4",
+    "https://d4guides.gg/en/patch-notes",
+    "https://github.com/DiabloTools/d4data"
+  ],
+  "entries": [
+    {
+      "patch": "3.3.0",
+      "date": "2026-12-06",
+      "category": "Diablo 4 Season 16 PTR: Tyrael’s Boons, Horadric Items and Class Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Diablo 4 Season 16 PTR: Tyrael’s Boons, Horadric Items and Class Changes",
+      "summary": "PTR 3.3.0 runs October 27 to November 3, 2026 on PC: War Plans Tactics, Marks of Wisdom, two Lair Bosses at once and the key numbers for all eight classes. Oct 22, 2026 · Read more →",
+      "keywords": [
+        "diablo",
+        "season",
+        "tyrael",
+        "boons",
+        "horadric",
+        "items",
+        "class",
+        "changes",
+        "runs",
+        "october"
+      ],
+      "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.3.0",
+      "date": "2026-12-06",
+      "category": "The 3.1 PTR: What You Need to Know",
+      "classes": [
+        "All"
+      ],
+      "title": "The 3.1 PTR: What You Need to Know",
+      "summary": "Season 14 preview: Pandemonium Ruptures, Mythic Uniques 3.0, Solo Self Found & more — June 2–9 May 28, 2026",
+      "keywords": [
+        "what",
+        "need",
+        "know",
+        "season",
+        "preview",
+        "pandemonium",
+        "ruptures",
+        "mythic",
+        "uniques",
+        "solo"
+      ],
+      "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.3.0",
+      "date": "2026-12-01",
+      "category": "Game Data (d4data)",
+      "classes": [
+        "All"
+      ],
+      "title": "d4data Build 3.3.0.74415 Update",
+      "summary": "d4data commit 8c3caffd62: Rebuilt JSON 3.3.0.74415.",
+      "keywords": [
+        "d4data",
+        "build",
+        "3.3.0.74415",
+        "3.3.0"
+      ],
+      "sourceUrl": "https://github.com/DiabloTools/d4data/commit/8c3caffd62b1b789c91ee6f13048d412c6a7e24a"
+    },
+    {
+      "patch": "3.2.3",
+      "date": "2026-12-06",
+      "category": "Diablo 4 Patch 3.2.3: Splinter Fix, Cube Affixes & Baal",
+      "classes": [
+        "Necromancer"
+      ],
+      "title": "Diablo 4 Patch 3.2.3: Splinter Fix, Cube Affixes & Baal",
+      "summary": "Six fixes on October 14: Splinters of Evil, Horadric Cube, Tyrael at Baal, two Waking Nightmares and the Necromancer. Oct 11, 2026",
+      "keywords": [
+        "diablo",
+        "splinter",
+        "cube",
+        "affixes",
+        "baal",
+        "fixes",
+        "october",
+        "splinters",
+        "evil",
+        "horadric"
+      ],
+      "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.2.2",
+      "date": "2026-12-06",
+      "category": "Diablo 4 Patch 3.2.2: All 14 Fixes for Season 15 Explained",
+      "classes": [
+        "All"
+      ],
+      "title": "Diablo 4 Patch 3.2.2: All 14 Fixes for Season 15 Explained",
+      "summary": "September 30, 2026, all platforms: Worldstone Chamber, Lester's Farm, Chamber of Bone, Edge and Lore, Pulverize, Incinerate with Tal, Sol and the Horadric Post. Sep 28, 2026",
+      "keywords": [
+        "diablo",
+        "fixes",
+        "season",
+        "explained",
+        "september",
+        "2026",
+        "platforms",
+        "worldstone",
+        "chamber",
+        "lester's"
+      ],
+      "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.2.1",
+      "date": "2026-12-06",
+      "category": "Diablo 4 Hotfix 4: All 9 Fixes, Warlock Upgrade Re-Enabled",
+      "classes": [
+        "Warlock"
+      ],
+      "title": "Diablo 4 Hotfix 4: All 9 Fixes, Warlock Upgrade Re-Enabled",
+      "summary": "Patch 3.2.1, September 22, 2026: Fiend of Abaddon, the Prime Evil Council, Song of the Old Mountain with Grief, Wirt's Lucky Coins and the Resplendent Cache. Sep 24, 2026",
+      "keywords": [
+        "diablo",
+        "hotfix",
+        "fixes",
+        "warlock",
+        "upgrade",
+        "re-enabled",
+        "september",
+        "2026",
+        "fiend",
+        "abaddon"
+      ],
+      "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.2.1",
+      "date": "2026-12-06",
+      "category": "Diablo 4 Patch 3.2.1: All Balance Changes by Class",
+      "classes": [
+        "All"
+      ],
+      "title": "Diablo 4 Patch 3.2.1: All Balance Changes by Class",
+      "summary": "The key value changes to skills, passives, Paragon nodes and uniques — class by class, including the ones missing from the patch notes. Sep 19, 2026",
+      "keywords": [
+        "diablo",
+        "balance",
+        "changes",
+        "class",
+        "value",
+        "skills",
+        "passives",
+        "paragon",
+        "nodes",
+        "uniques"
+      ],
+      "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.2.1",
+      "date": "2026-12-06",
+      "category": "Diablo 4 Patch 3.2.1: Mythic Drop Chance Now Scales with Torment",
+      "classes": [
+        "All"
+      ],
+      "title": "Diablo 4 Patch 3.2.1: Mythic Drop Chance Now Scales with Torment",
+      "summary": "No longer a flat 0.2%: a curve from 0.053% on Torment I to 0.4% on Torment XII — plus resistances and XP. Sep 18, 2026",
+      "keywords": [
+        "diablo",
+        "mythic",
+        "drop",
+        "chance",
+        "scales",
+        "torment",
+        "longer",
+        "flat",
+        "curve",
+        "plus"
+      ],
+      "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.2.0",
+      "date": "2026-12-06",
+      "category": "The 3.2 PTR Is Live: Play Season 15 Early",
+      "classes": [
+        "All"
+      ],
+      "title": "The 3.2 PTR Is Live: Play Season 15 Early",
+      "summary": "The Public Test Realm for patch 3.2.0 opened on August 4 and runs for one week – PC only Aug 5, 2026",
+      "keywords": [
+        "live",
+        "play",
+        "season",
+        "early",
+        "public",
+        "test",
+        "realm",
+        "opened",
+        "august",
+        "runs"
+      ],
+      "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.2.0",
+      "date": "2026-12-06",
+      "category": "The 3.2.0 PTR: Everything You Need to Know About Season 15",
+      "classes": [
+        "All"
+      ],
+      "title": "The 3.2.0 PTR: Everything You Need to Know About Season 15",
+      "summary": "Soul Splinters, Challenge Dungeons, ten legacy Uniques and Rebirth – the PTR runs August 4 to 11 Jul 30, 2026",
+      "keywords": [
+        "everything",
+        "need",
+        "know",
+        "about",
+        "season",
+        "soul",
+        "splinters",
+        "challenge",
+        "dungeons",
+        "legacy"
+      ],
+      "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.1.1",
+      "date": "2026-12-06",
+      "category": "Diablo 4 Patch 3.1.1: Cheaper Mythics and Dozens of Fixes",
+      "classes": [
+        "All"
+      ],
+      "title": "Diablo 4 Patch 3.1.1: Cheaper Mythics and Dozens of Fixes",
+      "summary": "Build 72836 cuts the cost of mythic upgrades, cleans up the Season 14 rewards and fixes a pile of class bugs. Jul 15, 2026",
+      "keywords": [
+        "diablo",
+        "cheaper",
+        "mythics",
+        "dozens",
+        "fixes",
+        "build",
+        "72836",
+        "cuts",
+        "cost",
+        "mythic"
+      ],
+      "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    }
+  ]
+}

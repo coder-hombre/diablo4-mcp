@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.log
+Diablo4-MCP.exe
+inbox/screenshots/*
+!inbox/screenshots/.gitkeep
+inbox/processed/*
+!inbox/processed/.gitkeep
+inbox/failed/*
+!inbox/failed/.gitkeep

@@ -1,0 +1,262 @@
+{
+  "meta": {
+    "name": "Aurelia",
+    "class": "Sorcerer",
+    "activeSeason": "season-16",
+    "tormentTier": 3,
+    "comfortableBossTormentTier": 2,
+    "paragonLevel": 196,
+    "gold": 84500000,
+    "updatedAt": "2026-12-06T12:00:00.000Z"
+  },
+  "gear": {
+    "helm": {
+      "name": "Crown of Lucion",
+      "rarity": "Unique",
+      "itemPower": 750,
+      "maxItemPowerForTier": 800,
+      "greaterAffixes": [],
+      "affixes": [
+        "+12.5% Cooldown Reduction",
+        "+810 Maximum Life",
+        "+14.0% Lucky Hit Chance"
+      ],
+      "masterworkLevel": 4,
+      "seasonalModifiers": {},
+      "lockedForNow": false
+    },
+    "chest": {
+      "name": "Raiment of the Infinite",
+      "rarity": "Unique",
+      "itemPower": 800,
+      "maxItemPowerForTier": 800,
+      "greaterAffixes": [
+        "+3 to Glass Cannon"
+      ],
+      "affixes": [
+        "+142 Intelligence",
+        "+3 to Glass Cannon",
+        "+34.5% Close Damage",
+        "Teleport pulls in nearby enemies and stuns them"
+      ],
+      "masterworkLevel": 8,
+      "seasonalModifiers": {
+        "horadricSet": "Tal Rasha's Threefold Way"
+      },
+      "lockedForNow": true
+    },
+    "gloves": {
+      "name": "Archmage's Grips",
+      "rarity": "Legendary",
+      "itemPower": 780,
+      "maxItemPowerForTier": 800,
+      "greaterAffixes": [],
+      "affixes": [
+        "+108 Intelligence",
+        "+9.5% Attack Speed",
+        "+8.0% Critical Strike Chance"
+      ],
+      "aspect": "Aspect of Shredding Blades",
+      "masterworkLevel": 4,
+      "seasonalModifiers": {},
+      "lockedForNow": false
+    },
+    "pants": {
+      "name": "Tibault's Will",
+      "rarity": "Unique",
+      "itemPower": 750,
+      "maxItemPowerForTier": 800,
+      "greaterAffixes": [],
+      "affixes": [
+        "+18 Maximum Resource",
+        "+16.5% Damage Reduction while Unstoppable",
+        "+12.0% Resource Generation"
+      ],
+      "masterworkLevel": 4,
+      "seasonalModifiers": {},
+      "lockedForNow": false
+    },
+    "boots": {
+      "name": "Flickerstep",
+      "rarity": "Unique",
+      "itemPower": 800,
+      "maxItemPowerForTier": 800,
+      "greaterAffixes": [
+        "+22.5% Movement Speed"
+      ],
+      "affixes": [
+        "+22.5% Movement Speed",
+        "+31.0% Ultimate Damage",
+        "+15.0% Damage Reduction from Close Enemies"
+      ],
+      "masterworkLevel": 8,
+      "seasonalModifiers": {},
+      "lockedForNow": true
+    },
+    "amulet": {
+      "name": "Arcane Pendant of Precision",
+      "rarity": "Legendary",
+      "itemPower": 750,
+      "maxItemPowerForTier": 800,
+      "greaterAffixes": [],
+      "affixes": [
+        "+8.5% Cooldown Reduction",
+        "+6.5% Critical Strike Chance",
+        "+1 to Conjuration Mastery"
+      ],
+      "aspect": "Splintering Energy Aspect",
+      "masterworkLevel": 4,
+      "seasonalModifiers": {},
+      "lockedForNow": false
+    },
+    "ring1": {
+      "name": "Tal Rasha's Iridescent Loop",
+      "rarity": "Unique",
+      "itemPower": 800,
+      "maxItemPowerForTier": 800,
+      "greaterAffixes": [
+        "+11.2% Cooldown Reduction"
+      ],
+      "affixes": [
+        "+11.2% Cooldown Reduction",
+        "+18.5% Non-Physical Damage",
+        "+9.0% Resource Generation"
+      ],
+      "masterworkLevel": 8,
+      "seasonalModifiers": {
+        "horadricSet": "Tal Rasha's Threefold Way"
+      },
+      "lockedForNow": false
+    },
+    "ring2": {
+      "name": "Band of Stormcalling",
+      "rarity": "Legendary",
+      "itemPower": 765,
+      "maxItemPowerForTier": 800,
+      "greaterAffixes": [],
+      "affixes": [
+        "+94 Intelligence",
+        "+7.5% Attack Speed",
+        "+62.0% Critical Strike Damage"
+      ],
+      "aspect": "Aspect of Orange Herald",
+      "masterworkLevel": 4,
+      "seasonalModifiers": {},
+      "lockedForNow": false
+    },
+    "weapon": {
+      "name": "Stormcaller's Wand",
+      "rarity": "Legendary",
+      "itemPower": 800,
+      "maxItemPowerForTier": 800,
+      "greaterAffixes": [
+        "+162 Intelligence"
+      ],
+      "affixes": [
+        "+162 Intelligence",
+        "+920 Maximum Life",
+        "+94.0% Critical Strike Damage"
+      ],
+      "aspect": "Aspect of Control",
+      "masterworkLevel": 8,
+      "seasonalModifiers": {},
+      "lockedForNow": false
+    },
+    "offhand": {
+      "name": "Conduit Focus",
+      "rarity": "Legendary",
+      "itemPower": 760,
+      "maxItemPowerForTier": 800,
+      "greaterAffixes": [],
+      "affixes": [
+        "+104 Intelligence",
+        "+8.0% Cooldown Reduction",
+        "+7.0% Critical Strike Chance"
+      ],
+      "aspect": "Storm Swell Aspect",
+      "masterworkLevel": 4,
+      "seasonalModifiers": {},
+      "lockedForNow": false
+    }
+  },
+  "seasonalLoadout": {
+    "systemName": "Seals & Charms",
+    "containers": [
+      {
+        "id": "talisman-main",
+        "name": "Horadric Talisman",
+        "type": "Talisman",
+        "capacity": 5,
+        "tags": ["Season 16", "Charms"],
+        "notes": "Holds up to 1 Seal and 4 Charms"
+      }
+    ],
+    "slottedItems": [
+      {
+        "id": "seal-1",
+        "containerId": "talisman-main",
+        "name": "Seal of the Archmage",
+        "rarity": "Unique",
+        "tier": 2,
+        "setTag": "Tal Rasha's Threefold Way",
+        "affixes": ["+15% Conjuration Damage", "+6% Cooldown Reduction"],
+        "modifiers": { "role": "Seal" },
+        "lockedForNow": false
+      },
+      {
+        "id": "charm-1",
+        "containerId": "talisman-main",
+        "name": "Charm of Crackling Arc",
+        "rarity": "Seasonal",
+        "tier": 2,
+        "setTag": "Tal Rasha's Threefold Way",
+        "affixes": ["+28% Lightning Critical Strike Damage"],
+        "modifiers": { "role": "Charm" },
+        "lockedForNow": false
+      },
+      {
+        "id": "charm-2",
+        "containerId": "talisman-main",
+        "name": "Charm of Shifting Wards",
+        "rarity": "Seasonal",
+        "tier": 1,
+        "setTag": "Vyr's Tempest",
+        "affixes": ["+9% Barrier Generation"],
+        "modifiers": { "role": "Charm" },
+        "lockedForNow": false
+      }
+    ]
+  },
+  "inventory": {
+    "regularLairKeys": 28,
+    "greaterLairKeys": 14,
+    "superiorLairKeys": 6,
+    "cruxes": 4,
+    "charmTributes": 7,
+    "infernalCompasses": 5,
+    "resplendentSparks": 1,
+    "obols": 1650
+  },
+  "stats": {
+    "armor": 940,
+    "resistances": {
+      "fire": 70,
+      "cold": 70,
+      "lightning": 70,
+      "poison": 64,
+      "shadow": 66
+    },
+    "critChance": 54.5,
+    "critDamage": 1420,
+    "attackSpeed": 38.0,
+    "cooldownReduction": 41.2,
+    "resourceStats": {
+      "maxMana": 136,
+      "manaRegen": 18.4
+    },
+    "extra": {
+      "luckyHitChance": 36.5,
+      "barrierGeneration": 44.0
+    }
+  }
+}
