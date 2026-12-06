@@ -28,7 +28,7 @@ A local-first TypeScript monorepo exposing a **Streamable HTTP Model Context Pro
 ### Step 1: Clone, Install & Build
 
 ```powershell
-git clone <your-repo-url>
+git clone https://github.com/coder-hombre/diablo4-mcp.git
 cd DiabloIV
 npm install
 npm run build
