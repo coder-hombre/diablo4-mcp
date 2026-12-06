@@ -8,7 +8,7 @@ export const SlotTargetSchema = z.object({
   requiredAffixes: z.array(z.string()).default([]),
   preferredGreaterAffixes: z.array(z.string()).default([]),
   requiredAspect: z.string().optional(),
-  minMasterworkLevel: z.number().int().min(0).max(20).default(8),
+  minMasterworkLevel: z.number().int().min(0).default(8),
   requiredSeasonalModifiers: z.record(z.string(), SeasonalModifierValueSchema).default({}),
   priority: z.number().int().min(1).default(5),
   notes: z.string().optional(),

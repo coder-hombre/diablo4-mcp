@@ -35,7 +35,7 @@ export const GearItemSchema = z.object({
   greaterAffixes: z.array(z.string()).default([]),
   affixes: z.array(z.string()).default([]),
   aspect: z.string().optional(),
-  masterworkLevel: z.number().int().min(0).max(20).default(0),
+  masterworkLevel: z.number().int().min(0).default(0),
   seasonalModifiers: z.record(z.string(), SeasonalModifierValueSchema).default({}),
   lockedForNow: z.boolean().default(false),
 });
