@@ -69,11 +69,32 @@ Open `.env` and paste your `GEMINI_API_KEY` (or `OPENAI_API_KEY` / `ANTHROPIC_AP
 The repo starts with an example Sorcerer in `data/character.json` and `data/build-target.json`. Replace it with yours using any of these methods:
 - **In Gemini chat:** Tell Gemini your real class, build, Torment tier, comfortable boss Torment tier, and gear/keys—it calls `update_character_state` automatically.
 - **By dropping screenshots:** Drop Diablo 4 item tooltips, stat sheets, or boss key inventory screenshots into `inbox/screenshots/`. The watcher parses them via your Vision API key, merges updates into `data/character.json`, and archives processed images to `inbox/processed/` (invalid parses go to `inbox/failed/` with an `.error.json` log).
-  - *Pro tip:* Configure ShareX, Greenshot, or Windows Snipping Tool to save directly into `inbox/screenshots/`.
 - **Import a build checklist:**
   ```powershell
   npm run import-build -- ./path/to/my-build.md
   ```
+
+### Step 7 (Optional): One-Hotkey Auto-Screenshots (ShareX / Greenshot / Snipping Tool)
+
+Instead of dragging screenshots manually, bind a hotkey so capturing an item tooltip or stat sheet in-game automatically updates your character:
+
+#### ShareX (Recommended — separate hotkey just for Diablo 4)
+1. Install [ShareX](https://getsharex.com/) (or `winget install ShareX.ShareX`).
+2. Open **ShareX → Hotkey settings → Add**.
+3. Pick a Diablo 4 capture hotkey (e.g., `Ctrl + Shift + D` or `F9`) and set **Task** to **Capture → Capture region**.
+4. Click the gear icon on that hotkey:
+   - **Task tab:** check **Override after capture settings** → enable **Save image to file** (uncheck Upload).
+   - **Paths tab:** check **Override screenshots folder** → set **Custom screenshots folder** to your `<repo>\inbox\screenshots` path, and clear **Sub folder pattern** (leave it blank so images save directly inside `inbox\screenshots`, not dated subfolders).
+5. In Diablo 4 (Borderless Windowed mode), hover over a new drop, press your hotkey, drag around the tooltip, and release—`Diablo4-MCP.exe` logs `[ingested]` a few seconds later!
+
+#### Greenshot
+1. Right-click the Greenshot tray icon → **Preferences → Output** → set **Storage location** to `<repo>\inbox\screenshots`.
+2. In **Destination**, check **Save directly (using preferred file output settings)**.
+
+#### Windows Snipping Tool (Built-in, no install)
+1. Open **Snipping Tool** → click **`...` → Settings**.
+2. Turn ON **Automatically save original screenshots**, click **Change** next to the save folder, and pick `<repo>\inbox\screenshots`.
+3. Press **`Win + Shift + S`** in-game, drag around a tooltip or stat sheet, and it auto-ingests.
 
 ---
 

@@ -171,6 +171,7 @@ if ($hasTailscale) {
 
 $prefix = (Get-EnvValue "MCP_PATH_PREFIX").TrimEnd("/")
 $mcpPath = "$prefix/mcp"
+$screenshotsFolder = Join-Path $repoDir "inbox\screenshots"
 
 Write-Host ""
 Write-Host "=============================================" -ForegroundColor Green
@@ -182,4 +183,7 @@ Write-Host "  1. If using Tailscale, open Tailscale from the Start Menu and sign
 Write-Host "  2. Launch Diablo4-MCP.exe (from Desktop or this folder) - or right-click it to Pin to Taskbar."
 Write-Host "  3. In Gemini Web -> Settings -> Connected Apps -> Custom apps, paste your HTTPS URL plus:"
 Write-Host "     $mcpPath" -ForegroundColor Green
+Write-Host "  4. (Optional) Point ShareX / Greenshot / Snipping Tool to save captures here:"
+Write-Host "     $screenshotsFolder" -ForegroundColor Cyan
+Write-Host "     (See README.md Step 7 for click-by-click ShareX hotkey setup; clear Sub folder pattern.)" -ForegroundColor DarkGray
 Write-Host ""
