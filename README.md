@@ -57,12 +57,34 @@ Open `.env` and paste your `GEMINI_API_KEY` (or `OPENAI_API_KEY` / `ANTHROPIC_AP
    https://<your-pc>.<your-tailnet>.ts.net/d4-<your-random-hex>/mcp
    ```
 
-### Step 5: Connect in Gemini Web
+### Step 5: Connect Your AI Client (Gemini, Claude, or ChatGPT)
 
-1. Go to **Gemini Web → Settings → Connected Apps → Custom apps** (or **Add custom MCP server**).
-2. Paste your full HTTPS URL from Step 4 and save.
-3. Open a new Gemini chat and test it:
+Your server uses standard **Streamable HTTP MCP**, so the exact same HTTPS URL from Step 4 works across **Gemini**, **Claude**, and **ChatGPT**. *(Leave Authentication set to **None**—your unguessable 128-bit secret path acts as the personal access token.)*
+
+#### Option 1: Google Gemini Web (`gemini.google.com`)
+1. Go to **Settings → Connected Apps → Custom apps** (or **Add custom MCP server**).
+2. Name it **Diablo 4 MCP**, paste your full HTTPS URL (`https://<your-pc>.<your-tailnet>.ts.net/d4-<hex>/mcp`), save, and ensure its toggle is **ON**.
+3. **Important — prevent Gemini from searching Google Drive instead:**
+   - In a normal chat, type **`@`** and pick **Diablo 4 MCP** (e.g., `@Diablo 4 MCP check my character and tell me what to farm next`).
+   - **Recommended permanent fix:** Create a **Gem** (**Gems → New Gem → "Diablo 4 Coach"**) with these instructions so you never have to `@mention` it:
+     ```text
+     For every question about Diablo 4 gear, stats, boss keys, builds, patch notes, or what to farm next, ALWAYS call my connected Diablo 4 MCP tools (get_farming_plan, get_character_state, update_character_state, get_farm_reference, get_season_changelog, sync_season_data). Never search Google Drive for my Diablo 4 character or build data. Always clearly separate official Blizzard patch notes from datamined or community-discovered undocumented changes.
+     ```
+
+#### Option 2: Claude (`claude.ai` & Claude Desktop)
+1. Open **[claude.ai](https://claude.ai)** (or Claude Desktop) and go to **Settings → Connectors**.
+2. Click **Add Custom Connector**.
+3. Enter **Name:** `Diablo 4 MCP` and **MCP Server URL:** `https://<your-pc>.<your-tailnet>.ts.net/d4-<hex>/mcp`, then click **Connect**.
+4. In a new chat (or a dedicated **Diablo 4** Project), make sure the **Diablo 4 MCP** connector is enabled in the tools menu and ask:
    > *"Check my Diablo 4 character and tell me what I should farm next—I have 45 minutes."*
+
+#### Option 3: ChatGPT (`chatgpt.com`)
+1. Open **[chatgpt.com](https://chatgpt.com)** → **Settings → Apps & Connectors** (or **Connectors**) and enable **Developer Mode** under Advanced / Developer settings *(requires a ChatGPT plan that supports custom MCP connectors)*.
+2. Click **Create** / **Add Custom MCP Server**.
+3. Enter **Name:** `Diablo 4 MCP`, **MCP Server URL:** `https://<your-pc>.<your-tailnet>.ts.net/d4-<hex>/mcp`, **Authentication:** None, and save.
+4. Enable the **Diablo 4 MCP** app in a new chat and ask what to farm next.
+
+> **Verify it's connected:** Watch your `Diablo4-MCP.exe` console window—when Gemini, Claude, or ChatGPT calls your server, you'll immediately see a live log line like `[mcp] tools/call -> get_farming_plan`.
 
 ### Step 6: Load Your Own Character & Build
 
