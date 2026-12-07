@@ -126,6 +126,13 @@ export function createServerApp(options?: ServerAppOptions): {
 
   // Streamable HTTP MCP Endpoint (stateless mode)
   app.post(mcpEndpoint, async (req: Request, res: Response) => {
+    const rpcBody = req.body as { method?: string; params?: { name?: string } } | undefined;
+    if (process.env.VITEST !== "true") {
+      const method = rpcBody?.method ?? "unknown";
+      const toolName = method === "tools/call" && rpcBody?.params?.name ? ` -> ${rpcBody.params.name}` : "";
+      console.log(`[mcp] ${new Date().toLocaleTimeString()} ${method}${toolName}`);
+    }
+
     const mcpServer = createD4McpServer(store, {
       syncFetchImpl: options?.syncFetchImpl,
     });
@@ -222,6 +229,11 @@ export function createServerApp(options?: ServerAppOptions): {
               upsertSlottedItems: [data.item],
             },
           });
+          if (process.env.VITEST !== "true") {
+            console.log(
+              `[ingest] ${new Date().toLocaleTimeString()} seasonal -> ${data.item.name}`
+            );
+          }
           res.status(200).json({
             status: "ok",
             kind: "seasonal_item",
@@ -236,6 +248,11 @@ export function createServerApp(options?: ServerAppOptions): {
             [data.slot]: data.item,
           },
         });
+        if (process.env.VITEST !== "true") {
+          console.log(
+            `[ingest] ${new Date().toLocaleTimeString()} gear:${data.slot} -> ${data.item.name} (${data.item.rarity}, IP ${data.item.itemPower})`
+          );
+        }
         res.status(200).json({
           status: "ok",
           kind: "gear_tooltip",
@@ -283,6 +300,10 @@ export function createServerApp(options?: ServerAppOptions): {
         }
 
         const updated = await store.patchCharacter(patch);
+        if (process.env.VITEST !== "true") {
+          const label = "kind" in data ? data.kind : "character_patch";
+          console.log(`[ingest] ${new Date().toLocaleTimeString()} state -> ${label}`);
+        }
         res.status(200).json({
           status: "ok",
           updatedAt: updated.meta.updatedAt,
