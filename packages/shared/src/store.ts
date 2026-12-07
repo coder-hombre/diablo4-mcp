@@ -140,15 +140,51 @@ export class DataStore {
         if (!itemPatch) continue;
         const slot = slotKey as GearSlot;
         const existing = nextGear[slot];
+
+        const applySeasonalModifiers = (
+          base: Record<string, string | number | boolean | string[]>,
+          modPatch:
+            | Record<string, string | number | boolean | string[] | null>
+            | null
+            | undefined
+        ): Record<string, string | number | boolean | string[]> => {
+          if (modPatch === null) return {};
+          if (modPatch === undefined) return base;
+          const result: Record<string, string | number | boolean | string[]> = { ...base };
+          for (const [k, v] of Object.entries(modPatch)) {
+            if (v === null) {
+              delete result[k];
+            } else {
+              result[k] = v;
+            }
+          }
+          return result;
+        };
+
         if (existing) {
+          const isNewItem =
+            itemPatch.name !== undefined &&
+            itemPatch.name.trim().toLowerCase() !== existing.name.trim().toLowerCase();
+          const baseModifiers = isNewItem ? {} : existing.seasonalModifiers;
+          const nextAspect =
+            itemPatch.aspect === null
+              ? undefined
+              : itemPatch.aspect !== undefined
+                ? itemPatch.aspect
+                : isNewItem
+                  ? undefined
+                  : existing.aspect;
+
           nextGear[slot] = {
             ...existing,
             ...itemPatch,
-            greaterAffixes: itemPatch.greaterAffixes ?? existing.greaterAffixes,
-            affixes: itemPatch.affixes ?? existing.affixes,
-            seasonalModifiers: itemPatch.seasonalModifiers
-              ? { ...existing.seasonalModifiers, ...itemPatch.seasonalModifiers }
-              : existing.seasonalModifiers,
+            aspect: nextAspect,
+            greaterAffixes: itemPatch.greaterAffixes ?? (isNewItem ? [] : existing.greaterAffixes),
+            affixes: itemPatch.affixes ?? (isNewItem ? [] : existing.affixes),
+            seasonalModifiers: applySeasonalModifiers(
+              baseModifiers,
+              itemPatch.seasonalModifiers
+            ),
           };
         } else {
           // Require full GearItem fields when inserting a brand-new slot
@@ -159,9 +195,9 @@ export class DataStore {
             maxItemPowerForTier: itemPatch.maxItemPowerForTier ?? 800,
             greaterAffixes: itemPatch.greaterAffixes ?? [],
             affixes: itemPatch.affixes ?? [],
-            aspect: itemPatch.aspect,
+            aspect: itemPatch.aspect ?? undefined,
             masterworkLevel: itemPatch.masterworkLevel ?? 0,
-            seasonalModifiers: itemPatch.seasonalModifiers ?? {},
+            seasonalModifiers: applySeasonalModifiers({}, itemPatch.seasonalModifiers),
             lockedForNow: itemPatch.lockedForNow ?? false,
           };
         }
