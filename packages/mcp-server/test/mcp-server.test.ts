@@ -281,6 +281,36 @@ describe("Streamable HTTP MCP server & local ingest API", () => {
       (updated.character as { gear: { amulet: { name: string } } }).gear.amulet.name
     ).toBe("Fractured Winterglass");
 
+    // 5b. Verify clearing seasonalModifiers via { key: null }, null, and item swap
+    const clearModResp = await sendMcpJsonRpc(srv.mcpUrl, {
+      jsonrpc: "2.0",
+      id: 51,
+      method: "tools/call",
+      params: {
+        name: "update_character_state",
+        arguments: {
+          characterPatch: {
+            gear: {
+              chest: { seasonalModifiers: { horadricSet: null } },
+              ring1: { name: "Storm Splitter's Enlacing Loop", rarity: "Legendary", itemPower: 850 },
+            },
+          },
+        },
+      },
+    });
+    const cleared = parseToolJsonText(clearModResp.body);
+    const clearedGear = (
+      cleared.character as {
+        gear: {
+          chest: { seasonalModifiers: Record<string, unknown> };
+          ring1: { name: string; seasonalModifiers: Record<string, unknown> };
+        };
+      }
+    ).gear;
+    expect(clearedGear.chest.seasonalModifiers).toEqual({});
+    expect(clearedGear.ring1.name).toBe("Storm Splitter's Enlacing Loop");
+    expect(clearedGear.ring1.seasonalModifiers).toEqual({});
+
     // 6. Call get_farm_reference
     const refResp = await sendMcpJsonRpc(srv.mcpUrl, {
       jsonrpc: "2.0",

@@ -164,7 +164,7 @@ export function createD4McpServer(
     {
       title: "Update Character State or Build Targets",
       description:
-        "Validates and merges partial updates from chat into character.json and/or build-target.json: new gear drops, locking/unlocking a slot, key count changes (absolute or deltas), Torment tier bumps, seasonal loadout updates, or build target edits. Automatically bumps updatedAt.",
+        "Validates and merges partial updates from chat into character.json and/or build-target.json: new gear drops, locking/unlocking a slot, key count changes (absolute or deltas), Torment tier bumps, seasonal loadout updates, or build target edits. To delete a key inside gear[slot].seasonalModifiers, pass { key: null } or set seasonalModifiers: null to clear all modifiers on that slot; equipping a new item name automatically clears the previous item's seasonalModifiers and aspect. Automatically bumps updatedAt.",
       inputSchema: {
         characterPatch: CharacterPatchSchema.optional().describe(
           "Partial character updates (meta, gear slots, seasonalLoadout, inventory, inventoryDeltas, stats)."
