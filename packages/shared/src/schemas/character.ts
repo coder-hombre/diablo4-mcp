@@ -41,7 +41,13 @@ export const GearItemSchema = z.object({
 });
 export type GearItem = z.infer<typeof GearItemSchema>;
 
-export const GearItemPatchSchema = GearItemSchema.partial();
+export const GearItemPatchSchema = GearItemSchema.partial().extend({
+  aspect: z.string().nullable().optional(),
+  seasonalModifiers: z
+    .record(z.string(), SeasonalModifierValueSchema.nullable())
+    .nullable()
+    .optional(),
+});
 export type GearItemPatch = z.infer<typeof GearItemPatchSchema>;
 
 export const SeasonalContainerSchema = z.object({
