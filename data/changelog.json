@@ -1,7 +1,7 @@
 {
   "activeVersion": "3.3.0",
   "buildId": "3.3.0.74415",
-  "lastSyncedAt": "2026-12-06T22:22:07.244Z",
+  "lastSyncedAt": "2026-12-08T15:47:59.192Z",
   "sources": [
     "https://news.blizzard.com/en-us/feed/diablo-4",
     "https://d4guides.gg/en/patch-notes",
@@ -66,13 +66,13 @@
     },
     {
       "patch": "05.12.2026",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "Community & Undocumented Changes",
       "classes": [
         "All"
       ],
       "title": "Diablo 4 Season 16 Bugs: War Plans Stuck, Loot Filter Import Broken",
-      "summary": "Four problems are open since the season start. Blizzard has confirmed one, players have found workarounds for three. eRnstl · 05.12.2026 Blizzard BluePosts All BluePosts → US PSA: Ring of Misfortune, Ring of the Jinx, and Amulet of Dark Omens Blocklisted 01.12.2026 US Diablo IV Patch Notes 24.11.2026 EU Diablo IV Patch",
+      "summary": "Four problems are open since the season start. Blizzard has confirmed one, players have found workarounds for three. eRnstl · 05.12.2026",
       "keywords": [
         "diablo",
         "season",
@@ -91,14 +91,40 @@
       "sourceUrl": "https://d4guides.gg/en/news"
     },
     {
+      "patch": "05.12.2026",
+      "date": "2026-12-08",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Horadric Amulet in Diablo 4: 3 Rules Before You Transfigure It",
+      "summary": "The standard Transfiguration locks an amulet with a 95% chance, and the one safe recipe currently fails for some players. eRnstl · 05.12.2026 Blizzard BluePosts All BluePosts → US PSA: Ring of Misfortune, Ring of the Jinx, and Amulet of Dark Omens Blocklisted 01.12.2026 US Diablo IV Patch Notes 24.11.2026 EU Diablo IV ",
+      "keywords": [
+        "horadric",
+        "amulet",
+        "diablo",
+        "rules",
+        "before",
+        "transfigure",
+        "standard",
+        "transfiguration",
+        "locks",
+        "chance"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_reported",
+      "sourceName": "d4guides.gg (Community News)",
+      "sourceUrl": "https://d4guides.gg/en/news"
+    },
+    {
       "patch": "3.3.0",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "Diablo 4 Season 16 PTR: Tyrael’s Boons, Horadric Items and Class Changes",
       "classes": [
         "All"
       ],
       "title": "Diablo 4 Season 16 PTR: Tyrael’s Boons, Horadric Items and Class Changes",
-      "summary": "PTR 3.3.0 runs October 27 to November 3, 2026 on PC: War Plans Tactics, Marks of Wisdom, two Lair Bosses at once and the key numbers for all eight classes. Oct 22, 2026 · Read more →",
+      "summary": "PTR 3.3.0 runs October 27 to November 3, 2026 on PC: War Plans Tactics, Marks of Wisdom, two Lair Bosses at once and the key numbers for all eight classes. Oct 22, 2026",
       "keywords": [
         "diablo",
         "season",
@@ -289,7 +315,7 @@
     },
     {
       "patch": "3.2.3",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "Diablo 4 Patch 3.2.3: Splinter Fix, Cube Affixes & Baal",
       "classes": [
         "Necromancer"
@@ -315,7 +341,7 @@
     },
     {
       "patch": "3.2.3",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "Community & Undocumented Changes",
       "classes": [
         "All"
@@ -341,7 +367,7 @@
     },
     {
       "patch": "3.2.2",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "Diablo 4 Patch 3.2.2: All 14 Fixes for Season 15 Explained",
       "classes": [
         "All"
@@ -367,7 +393,7 @@
     },
     {
       "patch": "3.2.1",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "Diablo 4 Hotfix 4: All 9 Fixes, Warlock Upgrade Re-Enabled",
       "classes": [
         "Warlock"
@@ -393,7 +419,7 @@
     },
     {
       "patch": "3.2.1",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "Diablo 4 Patch 3.2.1: All Balance Changes by Class",
       "classes": [
         "All"
@@ -419,7 +445,7 @@
     },
     {
       "patch": "3.2.1",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "Diablo 4 Patch 3.2.1: Mythic Drop Chance Now Scales with Torment",
       "classes": [
         "All"
@@ -445,7 +471,7 @@
     },
     {
       "patch": "3.2.1",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "Community & Undocumented Changes",
       "classes": [
         "Warlock"
@@ -471,7 +497,7 @@
     },
     {
       "patch": "3.2.0",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "The 3.2 PTR Is Live: Play Season 15 Early",
       "classes": [
         "All"
@@ -497,7 +523,7 @@
     },
     {
       "patch": "3.2.0",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "The 3.2.0 PTR: Everything You Need to Know About Season 15",
       "classes": [
         "All"
@@ -523,7 +549,7 @@
     },
     {
       "patch": "3.1.1",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "Diablo 4 Patch 3.1.1: Cheaper Mythics and Dozens of Fixes",
       "classes": [
         "All"
