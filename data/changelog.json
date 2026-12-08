@@ -39,8 +39,34 @@
       "sourceUrl": "https://d4guides.gg/en/news"
     },
     {
+      "patch": "08.12.2026",
+      "date": "2026-12-08",
+      "category": "Community & Undocumented Changes",
+      "classes": [
+        "All"
+      ],
+      "title": "Season 16 Hidden Changes: 5 Things Missing From the Patch Notes",
+      "summary": "Less experience while leveling, new monster values per tier, cheaper Talisman rerolls and two silently changed items eRnstl · 08.12.2026 · Read more →",
+      "keywords": [
+        "season",
+        "hidden",
+        "changes",
+        "things",
+        "missing",
+        "less",
+        "experience",
+        "while",
+        "leveling",
+        "monster"
+      ],
+      "sourceType": "community_undocumented",
+      "verificationStatus": "community_reported",
+      "sourceName": "d4guides.gg (Community News)",
+      "sourceUrl": "https://d4guides.gg/en/news"
+    },
+    {
       "patch": "07.10.2026",
-      "date": "2026-12-06",
+      "date": "2026-12-08",
       "category": "Community & Undocumented Changes",
       "classes": [
         "All"
@@ -136,6 +162,32 @@
         "changes",
         "runs",
         "october"
+      ],
+      "sourceType": "official_patch_notes",
+      "verificationStatus": "official",
+      "sourceName": "d4guides.gg (Patch Summary)",
+      "sourceUrl": "https://d4guides.gg/en/patch-notes"
+    },
+    {
+      "patch": "3.3.0",
+      "date": "2026-12-08",
+      "category": "Season 16 Hidden Changes: 5 Things Missing From the Patch Notes",
+      "classes": [
+        "All"
+      ],
+      "title": "Season 16 Hidden Changes: 5 Things Missing From the Patch Notes",
+      "summary": "Less experience while leveling, new monster values per tier, cheaper Talisman rerolls and two silently changed items Dec 8, 2026 · Read more →",
+      "keywords": [
+        "season",
+        "hidden",
+        "changes",
+        "things",
+        "missing",
+        "less",
+        "experience",
+        "while",
+        "leveling",
+        "monster"
       ],
       "sourceType": "official_patch_notes",
       "verificationStatus": "official",
