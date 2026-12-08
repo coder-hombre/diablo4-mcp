@@ -14,21 +14,60 @@ Write-Host "   Diablo 4 MCP - Windows Setup Wizard" -ForegroundColor Yellow
 Write-Host "=============================================" -ForegroundColor Yellow
 Write-Host ""
 
-# 1. Verify Node.js 22+
-$nodeCmd = Get-Command "node" -ErrorAction SilentlyContinue
-if (-not $nodeCmd) {
-  Write-Host "[ERROR] Node.js is not installed." -ForegroundColor Red
-  Write-Host "Install Node.js 22+ from https://nodejs.org/ and re-run setup-windows.bat." -ForegroundColor Yellow
-  exit 1
+# Helper to refresh PATH in the current PowerShell session after winget installs
+function Refresh-SessionPath {
+  $machinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
+  $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+  $combined = @($machinePath, $userPath) -join ";"
+  if ((Test-Path "C:\Program Files\nodejs\node.exe") -and ($combined -notlike "*C:\Program Files\nodejs*")) {
+    $combined = "C:\Program Files\nodejs;$combined"
+  }
+  $env:Path = $combined
 }
-$nodeVerRaw = (& node -v).Trim()
-$majorVer = [int]($nodeVerRaw.TrimStart("v").Split(".")[0])
-if ($majorVer -lt 22) {
-  Write-Host "[ERROR] Node.js $nodeVerRaw found, but Node.js 22+ is required." -ForegroundColor Red
-  Write-Host "Upgrade at https://nodejs.org/ and re-run setup-windows.bat." -ForegroundColor Yellow
-  exit 1
+
+function Get-NodeMajorVersion {
+  $cmd = Get-Command "node" -ErrorAction SilentlyContinue
+  if (-not $cmd) {
+    if (Test-Path "C:\Program Files\nodejs\node.exe") {
+      Refresh-SessionPath
+      $cmd = Get-Command "node" -ErrorAction SilentlyContinue
+    }
+  }
+  if (-not $cmd) { return @{ Found = $false; Raw = ""; Major = 0 } }
+  $raw = (& node -v).Trim()
+  $major = 0
+  [void][int]::TryParse($raw.TrimStart("v").Split(".")[0], [ref]$major)
+  return @{ Found = $true; Raw = $raw; Major = $major }
 }
-Write-Host "[1/6] Node.js $nodeVerRaw detected." -ForegroundColor Green
+
+# 1. Verify or auto-install Node.js 22+ LTS
+$nodeInfo = Get-NodeMajorVersion
+if (-not $nodeInfo.Found -or $nodeInfo.Major -lt 22) {
+  if (-not $nodeInfo.Found) {
+    Write-Host "[1/6] Node.js was not found on this PC." -ForegroundColor Yellow
+  } else {
+    Write-Host "[1/6] Node.js $($nodeInfo.Raw) found, but Node.js 22+ is required." -ForegroundColor Yellow
+  }
+
+  $hasWinget = Get-Command "winget" -ErrorAction SilentlyContinue
+  if ($hasWinget) {
+    $installNode = Read-Host "      Install/upgrade Node.js 22+ LTS automatically via winget now? [Y/n]"
+    if ([string]::IsNullOrWhiteSpace($installNode) -or $installNode -match "^[yY]") {
+      Write-Host "      Installing OpenJS.NodeJS.LTS via winget (approve any UAC prompt if shown)..." -ForegroundColor Cyan
+      winget install --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements
+      Refresh-SessionPath
+      $nodeInfo = Get-NodeMajorVersion
+    }
+  }
+
+  if (-not $nodeInfo.Found -or $nodeInfo.Major -lt 22) {
+    Write-Host "[ERROR] Node.js 22+ is still not available in PATH." -ForegroundColor Red
+    Write-Host "        If Node.js just finished installing, close this window and double-click setup-windows.bat again." -ForegroundColor Yellow
+    Write-Host "        Otherwise install Node.js 22+ LTS from https://nodejs.org/ and re-run setup-windows.bat." -ForegroundColor Yellow
+    exit 1
+  }
+}
+Write-Host "[1/6] Node.js $($nodeInfo.Raw) ready." -ForegroundColor Green
 
 # 2. Install & build
 Write-Host "[2/6] Installing npm packages (this may take a moment)..." -ForegroundColor Cyan
