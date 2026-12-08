@@ -220,7 +220,7 @@ Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Yellow
 Write-Host "  1. If using Tailscale, open Tailscale from the Start Menu and sign in (one-time)."
 Write-Host "  2. Launch Diablo4-MCP.exe (from Desktop or this folder) - or right-click it to Pin to Taskbar."
-Write-Host "  3. In Gemini Web -> Settings -> Connected Apps -> Custom apps, paste your HTTPS URL plus:"
+Write-Host "  3. In Gemini Web -> Settings -> Personal Intelligence -> Connected Apps -> + Custom, paste your HTTPS URL plus:"
 Write-Host "     $mcpPath" -ForegroundColor Green
 Write-Host "  4. (Optional) Point ShareX / Greenshot / Snipping Tool to save captures here:"
 Write-Host "     $screenshotsFolder" -ForegroundColor Cyan

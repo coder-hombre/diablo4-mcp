@@ -63,7 +63,7 @@ Open `.env` and paste your `GEMINI_API_KEY` (or `OPENAI_API_KEY` / `ANTHROPIC_AP
 Your server uses standard **Streamable HTTP MCP**, so the exact same HTTPS URL from Step 4 works across **Gemini**, **Claude**, and **ChatGPT**. *(Leave Authentication set to **None**—your unguessable 128-bit secret path acts as the personal access token.)*
 
 #### Option 1: Google Gemini Web (`gemini.google.com`)
-1. Go to **Settings → Connected Apps → Custom apps** (or **Add custom MCP server**).
+1. Go to **Settings → Personal Intelligence → Connected Apps → + Custom**.
 2. Name it **Diablo 4 MCP**, paste your full HTTPS URL (`https://<your-pc>.<your-tailnet>.ts.net/d4-<hex>/mcp`), save, and ensure its toggle is **ON**.
 3. **Important — prevent Gemini from searching Google Drive instead:**
    - In a normal chat, type **`@`** and pick **Diablo 4 MCP** (e.g., `@Diablo 4 MCP check my character and tell me what to farm next`).
