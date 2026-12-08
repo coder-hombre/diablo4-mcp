@@ -7,12 +7,12 @@ A local-first TypeScript monorepo exposing a **Streamable HTTP Model Context Pro
 ## Quick Setup Guide (Windows, ~3 Minutes)
 
 ### Prerequisites
-1. **Node.js 22+** — [nodejs.org](https://nodejs.org/)
-2. *(Optional, for automatic screenshot ingestion)* **Any one Vision API key** — free tier or paid:
-   - **Google Gemini API key** ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) — recommended (`gemini-3.5-flash-lite`)
-   - *or* **OpenAI API key** (`gpt-4.1-mini`)
-   - *or* **Anthropic API key** (`claude-sonnet-4-5`)
-   - *(No local GPU or Ollama required!)*
+- **Windows 10/11** (Node.js 22+ LTS and Tailscale can both be auto-installed by `setup-windows.bat`!)
+- *(Optional, for automatic screenshot ingestion)* **Any one Vision API key** — free tier or paid:
+  - **Google Gemini API key** ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) — recommended, free tier available (`gemini-3.5-flash-lite`)
+  - *or* **OpenAI API key** (`gpt-4.1-mini`)
+  - *or* **Anthropic API key** (`claude-sonnet-4-5`)
+  - *(No local GPU or Ollama required!)*
 
 ---
 
@@ -20,6 +20,7 @@ A local-first TypeScript monorepo exposing a **Streamable HTTP Model Context Pro
 
 1. Download the latest **Release ZIP** (or `git clone` this repo) and unzip it to a folder (e.g., `C:\Diablo4-MCP`).
 2. Double-click **`setup-windows.bat`**. The wizard handles everything interactively without needing to edit any files:
+   - Checks for **Node.js 22+ LTS** and offers to install/upgrade it automatically via `winget`
    - Installs packages & builds the project
    - Generates your private random `.env` secrets
    - Prompts you to paste your **Gemini / OpenAI / Anthropic API key**
