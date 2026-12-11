@@ -8,7 +8,8 @@
   powershell -ExecutionPolicy Bypass -File .\scripts\update-windows.ps1 -Force
 #>
 param(
-  [switch]$Force
+  [switch]$Force,
+  [switch]$Inline
 )
 
 $ErrorActionPreference = "Stop"
@@ -47,21 +48,23 @@ $oldVersion = Get-LocalVersion
 $repoSlug = Get-RepoSlug
 Write-Host "Current version: v$oldVersion ($repoSlug)" -ForegroundColor Cyan
 
-# Check if Diablo4-MCP.exe is running so we don't hit file locks during rebuild
-$runningLauncher = Get-Process -Name "Diablo4-MCP" -ErrorAction SilentlyContinue
-if ($runningLauncher) {
-  Write-Host ""
-  Write-Host "Diablo4-MCP.exe is currently running." -ForegroundColor Yellow
-  $stopAns = Read-Host "Stop Diablo4-MCP.exe now so the update can rebuild cleanly? [Y/n]"
-  if ([string]::IsNullOrWhiteSpace($stopAns) -or $stopAns -match "^[yY]") {
-    foreach ($p in $runningLauncher) {
-      & taskkill.exe /PID $p.Id /T /F | Out-Null
+# Check if Diablo4-MCP.exe is running so we don't hit file locks during standalone rebuild
+if (-not $Inline) {
+  $runningLauncher = Get-Process -Name "Diablo4-MCP" -ErrorAction SilentlyContinue
+  if ($runningLauncher) {
+    Write-Host ""
+    Write-Host "Diablo4-MCP.exe is currently running." -ForegroundColor Yellow
+    $stopAns = Read-Host "Stop Diablo4-MCP.exe now so the update can rebuild cleanly? [Y/n]"
+    if ([string]::IsNullOrWhiteSpace($stopAns) -or $stopAns -match "^[yY]") {
+      foreach ($p in $runningLauncher) {
+        & taskkill.exe /PID $p.Id /T /F | Out-Null
+      }
+      Start-Sleep -Milliseconds 600
+      Write-Host "Stopped Diablo4-MCP.exe." -ForegroundColor Green
+    } else {
+      Write-Host "Please close Diablo4-MCP.exe first, then re-run update-diablo-mcp.bat." -ForegroundColor Yellow
+      exit 1
     }
-    Start-Sleep -Milliseconds 600
-    Write-Host "Stopped Diablo4-MCP.exe." -ForegroundColor Green
-  } else {
-    Write-Host "Please close Diablo4-MCP.exe first, then re-run update-diablo-mcp.bat." -ForegroundColor Yellow
-    exit 1
   }
 }
 
@@ -159,11 +162,15 @@ Write-Host "[3/4] Rebuilding TypeScript workspaces..." -ForegroundColor Cyan
 npm.cmd run build
 if ($LASTEXITCODE -ne 0) { throw "npm run build failed." }
 
-Write-Host "[4/4] Rebuilding Diablo4-MCP.exe..." -ForegroundColor Cyan
-try {
-  npm.cmd run build:exe
-} catch {
-  Write-Host "      Skipped Diablo4-MCP.exe rebuild ($($_.Exception.Message))." -ForegroundColor DarkYellow
+if (-not $Inline) {
+  Write-Host "[4/4] Rebuilding Diablo4-MCP.exe..." -ForegroundColor Cyan
+  try {
+    npm.cmd run build:exe
+  } catch {
+    Write-Host "      Skipped Diablo4-MCP.exe rebuild ($($_.Exception.Message))." -ForegroundColor DarkYellow
+  }
+} else {
+  Write-Host "[4/4] Inline update complete — continuing startup..." -ForegroundColor Cyan
 }
 
 $newVersion = Get-LocalVersion
@@ -172,5 +179,7 @@ Write-Host "=============================================" -ForegroundColor Gree
 Write-Host "   Update Complete! (v$oldVersion -> v$newVersion)" -ForegroundColor Green
 Write-Host "=============================================" -ForegroundColor Green
 Write-Host "Your .env, character.json, build-target.json, and inbox were preserved." -ForegroundColor Green
-Write-Host "Double-click Diablo4-MCP.exe (or start-d4-mcp.bat) to start!" -ForegroundColor Yellow
+if (-not $Inline) {
+  Write-Host "Double-click Diablo4-MCP.exe (or start-d4-mcp.bat) to start!" -ForegroundColor Yellow
+}
 Write-Host ""
