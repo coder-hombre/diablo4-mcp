@@ -196,4 +196,5 @@ npm test           # Run Vitest unit & integration suite
 npm run dev        # Run MCP server in dev mode (tsx)
 npm run watch      # Run screenshot watcher standalone
 npm run ingest -- ./path/to/tooltip.png   # One-shot screenshot ingest
+npm run release -- patch                  # Build, test, bump version, push, and publish GitHub Release (patch|minor|major)
 ```

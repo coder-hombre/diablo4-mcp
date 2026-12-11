@@ -26,12 +26,13 @@
     "test:watch": "vitest",
     "typecheck": "npm run build",
     "init-env": "node scripts/init-env.mjs",
+    "release": "node scripts/release.mjs",
     "build:exe": "node scripts/launcher/make-icon.mjs && powershell -NoProfile -ExecutionPolicy Bypass -Command \"& 'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe' /nologo /target:exe /optimize+ /win32icon:scripts\\launcher\\d4-mcp.ico /out:Diablo4-MCP.exe scripts\\launcher\\Diablo4McpLauncher.cs\""
   },
   "devDependencies": {
     "@types/node": "^22.13.10",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
-    "vitest": "^3.0.9"
+    "vitest": "^5.1.2"
   }
 }

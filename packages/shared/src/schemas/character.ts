@@ -110,7 +110,7 @@ export const CharacterStatsSchema = z.object({
 });
 export type CharacterStats = z.infer<typeof CharacterStatsSchema>;
 
-export const GearMapSchema = z.record(GearSlotSchema, GearItemSchema);
+export const GearMapSchema = z.partialRecord(GearSlotSchema, GearItemSchema);
 
 export const CharacterSchema = z.object({
   meta: CharacterMetaSchema,
@@ -134,7 +134,7 @@ export type CharacterState = z.infer<typeof CharacterSchema>;
 
 export const CharacterPatchSchema = z.object({
   meta: CharacterMetaSchema.omit({ updatedAt: true }).partial().optional(),
-  gear: z.record(GearSlotSchema, GearItemPatchSchema).optional(),
+  gear: z.partialRecord(GearSlotSchema, GearItemPatchSchema).optional(),
   seasonalLoadout: z
     .object({
       systemName: z.string().min(1).optional(),

@@ -161,6 +161,15 @@ if ($isGitInstall) {
       Copy-Item -Path $_.FullName -Destination $destPath -Force
     }
     Write-Host "      Applied files from $targetLabel safely." -ForegroundColor Green
+
+    # Ensure local package.json version matches the installed release tag so startup won't re-prompt
+    if ($targetTagDisplay -and (Test-Path "package.json")) {
+      $pkgObj = Get-Content "package.json" -Raw | ConvertFrom-Json
+      if ((Parse-Version $targetTagDisplay) -gt (Parse-Version ([string]$pkgObj.version))) {
+        $pkgObj.version = $targetTagDisplay
+        $pkgObj | ConvertTo-Json -Depth 10 | Set-Content -Path "package.json" -Encoding UTF8
+      }
+    }
   } finally {
     Remove-Item -Path $tempZip -Force -ErrorAction SilentlyContinue
     Remove-Item -Path $tempExtract -Recurse -Force -ErrorAction SilentlyContinue
