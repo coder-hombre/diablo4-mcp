@@ -12,6 +12,15 @@ export const GearTooltipIngestSchema = z.object({
 });
 export type GearTooltipIngest = z.infer<typeof GearTooltipIngestSchema>;
 
+export const GearCompareIngestSchema = z.object({
+  kind: z.literal("gear_compare"),
+  slot: GearSlotSchema,
+  equippedItem: GearItemSchema.optional(),
+  candidateItem: GearItemSchema,
+  notes: z.string().optional(),
+});
+export type GearCompareIngest = z.infer<typeof GearCompareIngestSchema>;
+
 export const SeasonalItemIngestSchema = z.object({
   kind: z.literal("seasonal_item"),
   systemName: z.string().min(1).optional(),
@@ -55,8 +64,19 @@ export type InventoryKeysIngest = z.infer<typeof InventoryKeysIngestSchema>;
 
 export const IngestPayloadSchema = z.discriminatedUnion("kind", [
   GearTooltipIngestSchema,
+  GearCompareIngestSchema,
   SeasonalItemIngestSchema,
   StatSheetIngestSchema,
   InventoryKeysIngestSchema,
 ]);
 export type IngestPayload = z.infer<typeof IngestPayloadSchema>;
+
+export const PendingComparisonSchema = z.object({
+  createdAt: z.string(),
+  source: z.enum(["screenshot", "api", "mcp"]).default("screenshot"),
+  slot: GearSlotSchema,
+  equippedItem: GearItemSchema.optional(),
+  candidateItem: GearItemSchema,
+  notes: z.string().optional(),
+});
+export type PendingComparison = z.infer<typeof PendingComparisonSchema>;

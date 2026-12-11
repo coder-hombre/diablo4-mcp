@@ -218,9 +218,11 @@ describe("Streamable HTTP MCP server & local ingest API", () => {
         "get_farm_reference",
         "get_season_changelog",
         "sync_season_data",
+        "compare_gear",
       ])
     );
     expect(tools.find((t) => t.name === "get_farming_plan")?.annotations?.readOnlyHint).toBe(true);
+    expect(tools.find((t) => t.name === "compare_gear")?.annotations?.readOnlyHint).toBe(true);
     expect(tools.find((t) => t.name === "update_character_state")?.annotations?.idempotentHint).toBe(
       true
     );
@@ -442,5 +444,85 @@ describe("Streamable HTTP MCP server & local ingest API", () => {
     expect(okItemRes.status).toBe(200);
     const okJson = (await okItemRes.json()) as { item: { name: string } };
     expect(okJson.item.name).toBe("Harlequin Crest");
+
+    // Compare endpoint: rejects external proxy (403) and accepts valid localhost compare without mutating equipped gear
+    const proxiedCompare = await fetch(`${srv.baseUrl}/api/ingest/compare`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Ingest-Api-Key": "my-local-key",
+        "Tailscale-Funnel-Request": "?1",
+      },
+      body: JSON.stringify({
+        kind: "gear_compare",
+        slot: "amulet",
+        candidateItem: {
+          name: "Fractured Winterglass",
+          rarity: "Unique",
+          itemPower: 800,
+          maxItemPowerForTier: 800,
+          greaterAffixes: ["+4 to Conjuration Mastery"],
+          affixes: ["+4 to Conjuration Mastery", "+11.0% Cooldown Reduction"],
+          masterworkLevel: 0,
+          seasonalModifiers: {},
+          lockedForNow: false,
+        },
+      }),
+    });
+    expect(proxiedCompare.status).toBe(403);
+
+    const okCompareRes = await fetch(`${srv.baseUrl}/api/ingest/compare`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Ingest-Api-Key": "my-local-key",
+      },
+      body: JSON.stringify({
+        kind: "gear_compare",
+        slot: "amulet",
+        candidateItem: {
+          name: "Fractured Winterglass",
+          rarity: "Unique",
+          itemPower: 800,
+          maxItemPowerForTier: 800,
+          greaterAffixes: ["+4 to Conjuration Mastery"],
+          affixes: ["+4 to Conjuration Mastery", "+11.0% Cooldown Reduction"],
+          masterworkLevel: 0,
+          seasonalModifiers: {},
+          lockedForNow: false,
+        },
+        notes: "Dropped from Belial",
+      }),
+    });
+    expect(okCompareRes.status).toBe(200);
+    const compareJson = (await okCompareRes.json()) as {
+      comparison: { verdict: string; candidate: { name: string } };
+    };
+    expect(compareJson.comparison.verdict).toBe("upgrade");
+    expect(compareJson.comparison.candidate.name).toBe("Fractured Winterglass");
+
+    // Verify MCP compare_gear() reads the queued side-by-side comparison AND equipped amulet was NOT overwritten
+    const mcpCompareResp = await sendMcpJsonRpc(srv.mcpUrl, {
+      jsonrpc: "2.0",
+      id: 90,
+      method: "tools/call",
+      params: { name: "compare_gear", arguments: {} },
+    });
+    const mcpCompare = parseToolJsonText(mcpCompareResp.body);
+    expect((mcpCompare.comparison as { verdict: string }).verdict).toBe("upgrade");
+    expect(
+      (mcpCompare.comparison as { equipped: { name: string } }).equipped.name
+    ).toBe("Arcane Pendant of Precision");
+
+    const charAfterCompare = await sendMcpJsonRpc(srv.mcpUrl, {
+      jsonrpc: "2.0",
+      id: 91,
+      method: "tools/call",
+      params: { name: "get_character_state", arguments: { section: "gear" } },
+    });
+    const charGear = (parseToolJsonText(charAfterCompare.body).gear as {
+      amulet: { name: string };
+    });
+    expect(charGear.amulet.name).toBe("Arcane Pendant of Precision");
   });
 });

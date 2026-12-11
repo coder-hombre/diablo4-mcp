@@ -69,7 +69,7 @@ Your server uses standard **Streamable HTTP MCP**, so the exact same HTTPS URL f
    - In a normal chat, type **`@`** and pick **Diablo 4 MCP** (e.g., `@Diablo 4 MCP check my character and tell me what to farm next`).
    - **Recommended permanent fix:** Create a **Gem** (**Gems → New Gem → "Diablo 4 Coach"**) with these instructions so you never have to `@mention` it:
      ```text
-     For every question about Diablo 4 gear, stats, boss keys, builds, patch notes, or what to farm next, ALWAYS call my connected Diablo 4 MCP tools (get_farming_plan, get_character_state, update_character_state, get_farm_reference, get_season_changelog, sync_season_data). Never search Google Drive for my Diablo 4 character or build data. Always clearly separate official Blizzard patch notes from datamined or community-discovered undocumented changes.
+     For every question about Diablo 4 gear, stats, boss keys, builds, patch notes, gear comparisons, or what to farm next, ALWAYS call my connected Diablo 4 MCP tools (get_farming_plan, get_character_state, update_character_state, compare_gear, get_farm_reference, get_season_changelog, sync_season_data). Never search Google Drive for my Diablo 4 character or build data. Always clearly separate official Blizzard patch notes from datamined or community-discovered undocumented changes.
      ```
 
 #### Option 2: Claude (`claude.ai` & Claude Desktop)
@@ -91,7 +91,9 @@ Your server uses standard **Streamable HTTP MCP**, so the exact same HTTPS URL f
 
 The repo starts with an example Sorcerer in `data/character.json` and `data/build-target.json`. Replace it with yours using any of these methods:
 - **In Gemini chat:** Tell Gemini your real class, build, Torment tier, comfortable boss Torment tier, and gear/keys—it calls `update_character_state` automatically.
-- **By dropping screenshots:** Drop Diablo 4 item tooltips, stat sheets, or boss key inventory screenshots into `inbox/screenshots/`. The watcher parses them via your Vision API key, merges updates into `data/character.json`, and archives processed images to `inbox/processed/` (invalid parses go to `inbox/failed/` with an `.error.json` log).
+- **By dropping screenshots:**
+  - **Single item / stat sheet / keys:** Drop a screenshot into `inbox/screenshots/`—the watcher parses it via your Vision API key, merges updates into `data/character.json`, and archives the image to `inbox/processed/`.
+  - **Side-by-side gear comparison:** Hover over a new drop in your inventory so Diablo 4 shows both tooltips (Equipped + New Drop) side-by-side and press your screenshot hotkey. The watcher detects it as `gear_compare`, posts to `/api/ingest/compare` **without overwriting your equipped gear**, prints an instant verdict in `Diablo4-MCP.exe`, and makes it available to `compare_gear` so you can ask Gemini *"should I equip that new drop?"*.
 - **Import a build checklist:**
   ```powershell
   npm run import-build -- ./path/to/my-build.md
@@ -172,6 +174,7 @@ Or drop a JSON file into `data/seasons/season-17/farms.json` and switch `data/se
 | `get_farm_reference` | `readOnlyHint: true` | Searches active season `farms.json` by item, slot, boss, material, recipe, passive, or activity. |
 | `get_season_changelog` | `readOnlyHint: true` | Filters `changelog.json` by `sincePatch`, `class`, or `keyword`. |
 | `sync_season_data` | `destructiveHint: false`, `openWorldHint: true` | Syncs Blizzard feed, `d4guides.gg`, and `DiabloTools/d4data`, or switches `seasons/active.json`. |
+| `compare_gear` | `readOnlyHint: true` | Compares the latest side-by-side comparison screenshot (or an ad-hoc item from chat) against your equipped slot & target build without modifying `character.json`. |
 
 ## Development & Tests
 

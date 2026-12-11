@@ -14,5 +14,5 @@ app.listen(port, host, () => {
   console.log(`Diablo 4 MCP server listening on http://${host}:${port}`);
   console.log(`  Streamable HTTP MCP: http://${host}:${port}${mcpEndpoint}`);
   console.log(`  Health check:        http://${host}:${port}/health`);
-  console.log(`  Local ingest API:    http://${host}:${port}/api/ingest/{item,state}`);
+  console.log(`  Local ingest API:    http://${host}:${port}/api/ingest/{item,state,compare}`);
 });

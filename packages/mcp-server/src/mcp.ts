@@ -5,7 +5,10 @@ import {
   buildFarmingPlan,
   BuildTargetPatchSchema,
   CharacterPatchSchema,
+  compareGearItems,
   DataStore,
+  GearItemSchema,
+  GearSlotSchema,
   searchChangelog,
   searchFarmReference,
 } from "@d4-mcp/shared";
@@ -379,6 +382,89 @@ export function createD4McpServer(
           ],
         };
       }
+    }
+  );
+
+  // 7. compare_gear
+  server.registerTool(
+    "compare_gear",
+    {
+      title: "Compare Two Gear Items Against Target Build",
+      description:
+        "Evaluates a candidate gear drop against the currently equipped item (and target build in build-target.json) without modifying character.json. Call with NO arguments to inspect the latest side-by-side comparison screenshot captured via /api/ingest/compare, or pass slot + candidateItem (and optional equippedItem) directly from chat. Returns a clear upgrade/sidegrade/keep_equipped verdict, Item Power & affix diffs, seasonal modifier diffs, and required Masterworking/imprinting actions.",
+      inputSchema: {
+        slot: GearSlotSchema.optional().describe(
+          "Gear slot to compare (required only when passing candidateItem directly from chat; omit to use the latest comparison screenshot)."
+        ),
+        candidateItem: GearItemSchema.optional().describe(
+          "Optional candidate item to compare against equipped gear. Omit to inspect the latest captured side-by-side comparison screenshot."
+        ),
+        equippedItem: GearItemSchema.optional().describe(
+          "Optional override for the equipped item (defaults to character.json's equipped item in that slot)."
+        ),
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async ({ slot, candidateItem, equippedItem }) => {
+      const [character, buildTarget] = await Promise.all([
+        store.readCharacter(),
+        store.readBuildTarget(),
+      ]);
+
+      if (candidateItem) {
+        if (!slot) {
+          return {
+            isError: true,
+            content: [
+              {
+                type: "text" as const,
+                text: "When providing candidateItem directly, you must also provide slot.",
+              },
+            ],
+          };
+        }
+        const resolvedEquipped = equippedItem ?? character.gear[slot];
+        const comparison = compareGearItems(
+          slot,
+          resolvedEquipped,
+          candidateItem,
+          buildTarget
+        );
+        return jsonTextResult({
+          source: "mcp_direct",
+          comparison,
+        });
+      }
+
+      const pending = await store.readPendingComparison();
+      if (!pending) {
+        return jsonTextResult({
+          status: "no_pending_comparison",
+          message:
+            "No side-by-side comparison screenshot is queued yet. Snap a side-by-side tooltip screenshot in Diablo 4 (equipped item next to a new drop) or pass slot + candidateItem directly.",
+        });
+      }
+
+      const resolvedEquipped = pending.equippedItem ?? character.gear[pending.slot];
+      const comparison = compareGearItems(
+        pending.slot,
+        resolvedEquipped,
+        pending.candidateItem,
+        buildTarget
+      );
+
+      return jsonTextResult({
+        status: "ok",
+        source: pending.source,
+        createdAt: pending.createdAt,
+        notes: pending.notes,
+        comparison,
+      });
     }
   );
 

@@ -16,6 +16,8 @@ import {
   CharacterSchema,
   CharacterState,
   GearSlot,
+  PendingComparison,
+  PendingComparisonSchema,
   SeasonFarms,
   SeasonFarmsSchema,
 } from "./schemas/index.js";
@@ -96,6 +98,10 @@ export class DataStore {
 
   public get changelogPath(): string {
     return path.join(this.dataDir, "changelog.json");
+  }
+
+  public get pendingComparePath(): string {
+    return path.join(this.dataDir, "pending-compare.json");
   }
 
   public seasonFarmsPath(seasonId: string): string {
@@ -404,5 +410,31 @@ export class DataStore {
     const validated = ChangelogSchema.parse(changelog);
     await atomicWriteJson(this.changelogPath, validated);
     return validated;
+  }
+
+  public async readPendingComparison(): Promise<PendingComparison | null> {
+    try {
+      const raw = await readJsonFile(this.pendingComparePath);
+      return PendingComparisonSchema.parse(raw);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  public async writePendingComparison(
+    comparison: PendingComparison
+  ): Promise<PendingComparison> {
+    const validated = PendingComparisonSchema.parse(comparison);
+    await atomicWriteJson(this.pendingComparePath, validated);
+    return validated;
+  }
+
+  public async clearPendingComparison(): Promise<void> {
+    await fs.unlink(this.pendingComparePath).catch((err: NodeJS.ErrnoException) => {
+      if (err?.code !== "ENOENT") throw err;
+    });
   }
 }

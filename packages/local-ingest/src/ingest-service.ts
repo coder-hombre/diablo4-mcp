@@ -56,9 +56,11 @@ export async function pushIngestPayload(
   const apiKey = options?.ingestApiKey ?? process.env.INGEST_API_KEY ?? "";
 
   const endpoint =
-    payload.kind === "gear_tooltip" || payload.kind === "seasonal_item"
-      ? `${baseUrl}/api/ingest/item`
-      : `${baseUrl}/api/ingest/state`;
+    payload.kind === "gear_compare"
+      ? `${baseUrl}/api/ingest/compare`
+      : payload.kind === "gear_tooltip" || payload.kind === "seasonal_item"
+        ? `${baseUrl}/api/ingest/item`
+        : `${baseUrl}/api/ingest/state`;
 
   const response = await fetchFn(endpoint, {
     method: "POST",

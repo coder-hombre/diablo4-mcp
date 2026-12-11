@@ -40,27 +40,62 @@ const DEFAULT_BASE_URLS: Record<VisionProvider, string> = {
   custom: "https://api.openai.com/v1",
 };
 
-const VISION_SYSTEM_PROMPT = `You are a Diablo 4 UI parser. Inspect the screenshot and return ONLY valid JSON matching exactly one of these four schemas (no prose, no extra keys):
+const VISION_SYSTEM_PROMPT = `You are a Diablo 4 UI parser. Inspect the screenshot and return ONLY valid JSON matching exactly one of these FIVE schemas (no prose, no extra keys).
 
-1. Gear Tooltip ("kind": "gear_tooltip"):
+IMPORTANT RULE FOR COMPARISONS:
+- If TWO gear tooltips are shown side-by-side (e.g., an item labeled "Equipped" next to a second/new candidate item in inventory or stash), you MUST use schema #2 ("kind": "gear_compare") with "equippedItem" set to the Equipped tooltip and "candidateItem" set to the other item being compared.
+- Only use schema #1 ("kind": "gear_tooltip") when a SINGLE gear tooltip is shown.
+
+1. Single Gear Tooltip ("kind": "gear_tooltip"):
 {
   "kind": "gear_tooltip",
   "slot": "helm" | "chest" | "gloves" | "pants" | "boots" | "amulet" | "ring1" | "ring2" | "weapon" | "offhand",
   "item": {
     "name": "string",
     "rarity": "Legendary" | "Unique" | "Mythic" | "Seasonal",
-    "itemPower": 800,
-    "maxItemPowerForTier": 800,
+    "itemPower": 850,
+    "maxItemPowerForTier": 900,
     "greaterAffixes": ["affix marked with star icon"],
     "affixes": ["all item affixes"],
-    "aspect": "optional aspect name",
+    "aspect": "optional aspect name or text",
     "masterworkLevel": 0,
     "seasonalModifiers": { "optionalKey": "optionalValue" },
     "lockedForNow": false
   }
 }
 
-2. Seasonal Socketed Item ("kind": "seasonal_item"):
+2. Side-by-Side Gear Comparison ("kind": "gear_compare"):
+{
+  "kind": "gear_compare",
+  "slot": "helm" | "chest" | "gloves" | "pants" | "boots" | "amulet" | "ring1" | "ring2" | "weapon" | "offhand",
+  "equippedItem": {
+    "name": "equipped item name",
+    "rarity": "Legendary" | "Unique" | "Mythic" | "Seasonal",
+    "itemPower": 850,
+    "maxItemPowerForTier": 900,
+    "greaterAffixes": [],
+    "affixes": [],
+    "aspect": "optional",
+    "masterworkLevel": 0,
+    "seasonalModifiers": {},
+    "lockedForNow": false
+  },
+  "candidateItem": {
+    "name": "new candidate item name",
+    "rarity": "Legendary" | "Unique" | "Mythic" | "Seasonal",
+    "itemPower": 900,
+    "maxItemPowerForTier": 900,
+    "greaterAffixes": [],
+    "affixes": [],
+    "aspect": "optional",
+    "masterworkLevel": 0,
+    "seasonalModifiers": {},
+    "lockedForNow": false
+  },
+  "notes": "optional short note on green/red stat deltas visible in tooltip"
+}
+
+3. Seasonal Socketed Item ("kind": "seasonal_item"):
 {
   "kind": "seasonal_item",
   "systemName": "optional seasonal system name",
@@ -77,7 +112,7 @@ const VISION_SYSTEM_PROMPT = `You are a Diablo 4 UI parser. Inspect the screensh
   }
 }
 
-3. Character Stat Sheet ("kind": "stat_sheet"):
+4. Character Stat Sheet ("kind": "stat_sheet"):
 {
   "kind": "stat_sheet",
   "meta": { "name": "optional", "class": "optional", "tormentTier": 3, "paragonLevel": 200, "gold": 50000000 },
@@ -93,7 +128,7 @@ const VISION_SYSTEM_PROMPT = `You are a Diablo 4 UI parser. Inspect the screensh
   }
 }
 
-4. Boss Keys / Materials / Tributes Inventory ("kind": "inventory_keys"):
+5. Boss Keys / Materials / Tributes Inventory ("kind": "inventory_keys"):
 {
   "kind": "inventory_keys",
   "mode": "replace_keys",

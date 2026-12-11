@@ -269,6 +269,59 @@ describe("Local vision ingest & build importer", () => {
     expect(processedFiles.some((f) => f.endsWith("amulet_drop.png"))).toBe(true);
   });
 
+  it("routes side-by-side gear_compare screenshots to /api/ingest/compare without overwriting equipped gear", async () => {
+    const { imagePath, inboxDir } = await makeTempWorkspace();
+    let pushedEndpoint = "";
+
+    const result = await ingestScreenshotFile(imagePath, {
+      provider: "openai",
+      apiKey: "test-openai-key",
+      inboxDir,
+      mcpIngestUrl: "http://127.0.0.1:9999",
+      ingestApiKey: "test-local-key",
+      fetchImpl: mockOpenAiResponse(
+        JSON.stringify({
+          kind: "gear_compare",
+          slot: "amulet",
+          equippedItem: {
+            name: "Arcane Pendant of Precision",
+            rarity: "Legendary",
+            itemPower: 750,
+            maxItemPowerForTier: 800,
+            greaterAffixes: [],
+            affixes: ["+8.5% Cooldown Reduction"],
+            masterworkLevel: 4,
+            seasonalModifiers: {},
+            lockedForNow: false,
+          },
+          candidateItem: {
+            name: "Fractured Winterglass",
+            rarity: "Unique",
+            itemPower: 800,
+            maxItemPowerForTier: 800,
+            greaterAffixes: ["+4 to Conjuration Mastery"],
+            affixes: ["+4 to Conjuration Mastery", "+11.0% Cooldown Reduction"],
+            masterworkLevel: 0,
+            seasonalModifiers: {},
+            lockedForNow: false,
+          },
+          notes: "Side-by-side tooltip comparison",
+        })
+      ),
+      ingestFetchImpl: async (url) => {
+        pushedEndpoint = url.toString();
+        return new Response(
+          JSON.stringify({ status: "ok", kind: "gear_compare", comparison: { verdict: "upgrade" } }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      },
+    });
+
+    expect(result.status).toBe("ok");
+    expect(result.payload.kind).toBe("gear_compare");
+    expect(pushedEndpoint).toBe("http://127.0.0.1:9999/api/ingest/compare");
+  });
+
   it("imports a Markdown build checklist into build-target.json", async () => {
     const { root, dataDir } = await makeTempWorkspace();
     const store = new DataStore(dataDir);

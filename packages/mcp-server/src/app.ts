@@ -4,7 +4,9 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { z } from "zod";
 import {
   CharacterPatchSchema,
+  compareGearItems,
   DataStore,
+  GearCompareIngestSchema,
   GearItemSchema,
   GearSlotSchema,
   GearTooltipIngestSchema,
@@ -71,6 +73,16 @@ const IngestStateBodySchema = z.union([
   StatSheetIngestSchema,
   InventoryKeysIngestSchema,
   CharacterPatchSchema,
+]);
+
+const IngestCompareBodySchema = z.union([
+  GearCompareIngestSchema,
+  z.object({
+    slot: GearSlotSchema,
+    equippedItem: GearItemSchema.optional(),
+    candidateItem: GearItemSchema,
+    notes: z.string().optional(),
+  }),
 ]);
 
 export function createServerApp(options?: ServerAppOptions): {
@@ -310,6 +322,66 @@ export function createServerApp(options?: ServerAppOptions): {
           meta: updated.meta,
           inventory: updated.inventory,
           stats: updated.stats,
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+  );
+
+  app.post(
+    "/api/ingest/compare",
+    requireLocalhost,
+    requireIngestApiKey,
+    async (req: Request, res: Response) => {
+      const parsed = IngestCompareBodySchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: "Invalid compare ingest payload",
+          details: parsed.error.flatten(),
+        });
+        return;
+      }
+
+      try {
+        const data = parsed.data;
+        const [character, buildTarget] = await Promise.all([
+          store.readCharacter(),
+          store.readBuildTarget(),
+        ]);
+
+        const equippedBaseline = data.equippedItem ?? character.gear[data.slot];
+        const createdAt = new Date().toISOString();
+        await store.writePendingComparison({
+          createdAt,
+          source: "kind" in data ? "screenshot" : "api",
+          slot: data.slot,
+          equippedItem: equippedBaseline,
+          candidateItem: data.candidateItem,
+          notes: data.notes,
+        });
+
+        const comparison = compareGearItems(
+          data.slot,
+          equippedBaseline,
+          data.candidateItem,
+          buildTarget
+        );
+
+        if (process.env.VITEST !== "true") {
+          const vsName = equippedBaseline?.name ?? "(empty)";
+          console.log(
+            `[ingest] ${new Date().toLocaleTimeString()} compare:${data.slot} -> ${data.candidateItem.name} vs ${vsName} (verdict: ${comparison.verdict})`
+          );
+        }
+
+        res.status(200).json({
+          status: "ok",
+          kind: "gear_compare",
+          createdAt,
+          comparison,
         });
       } catch (error) {
         res.status(500).json({
