@@ -125,6 +125,15 @@ Instead of dragging screenshots manually, bind a hotkey so capturing an item too
 
 ---
 
+## Updating to the Latest Version
+
+Whenever a new release is published, `Diablo4-MCP.exe` automatically displays a notice on startup. To update without losing any personal data:
+
+1. Double-click **`update-diablo-mcp.bat`** (works for **both** `git clone` installs and GitHub Release ZIP installs!).
+2. It automatically pulls the latest code/release, installs updated packages, rebuilds the MCP server & `Diablo4-MCP.exe`, and **strictly preserves** your `.env`, `data/character.json`, `data/build-target.json`, `data/pending-compare.json`, and `inbox/`.
+
+---
+
 ## Keeping Patch Notes & Future Seasons Up to Date
 
 ### Sync Official Patch Notes, Datamined Data & Community Undocumented Changes

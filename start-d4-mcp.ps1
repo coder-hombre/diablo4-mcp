@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   One-click launcher for the local Diablo 4 MCP server, screenshot watcher, and optional HTTPS tunnel.
 
@@ -46,6 +46,29 @@ Write-Host "=== Diablo 4 MCP Launcher ===" -ForegroundColor Yellow
 Write-Host "Local Health:   http://127.0.0.1:$port/health"
 Write-Host "Local MCP URL:  http://127.0.0.1:$port$mcpPath"
 Write-Host "Gemini Suffix:  $mcpPath" -ForegroundColor Green
+
+# Quick non-blocking-style check (2s timeout) for a newer GitHub Release
+try {
+  if (Test-Path "package.json") {
+    $pkg = Get-Content "package.json" -Raw | ConvertFrom-Json
+    $localVerStr = [string]$pkg.version
+    $repoUrl = if ($pkg.repository -is [string]) { $pkg.repository } else { $pkg.repository.url }
+    $slug = if ($repoUrl -and ($repoUrl -match "github\.com[:/]([^/]+/[^/.]+)")) { $Matches[1] } else { $null }
+    if ($slug -and $localVerStr) {
+      $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$slug/releases/latest" -Headers @{ "User-Agent" = "diablo4-mcp-launcher/1.0" } -TimeoutSec 2
+      if ($rel.tag_name) {
+        $remoteVer = [version](([string]$rel.tag_name).TrimStart("v", "V") -replace "-.*$", "")
+        $localVer = [version]($localVerStr.TrimStart("v", "V") -replace "-.*$", "")
+        if ($remoteVer -gt $localVer) {
+          Write-Host "[update] New version $($rel.tag_name) available (you have v$localVerStr) - run update-diablo-mcp.bat to update!" -ForegroundColor Magenta
+        }
+      }
+    }
+  }
+} catch {
+  # Offline or rate-limited — ignore silently
+}
+
 Write-Host ""
 
 $children = @()
