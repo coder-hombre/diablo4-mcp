@@ -104,8 +104,9 @@ export function createServerApp(options?: ServerAppOptions): {
   // Health endpoints
   const healthHandler = async (_req: Request, res: Response) => {
     try {
-      const [activeSeason, changelog, character] = await Promise.all([
+      const [activeSeason, activeProfile, changelog, character] = await Promise.all([
         store.readActiveSeason(),
+        store.readActiveProfile(),
         store.readChangelog(),
         store.readCharacter(),
       ]);
@@ -113,6 +114,9 @@ export function createServerApp(options?: ServerAppOptions): {
         status: "ok",
         service: "diablo4-mcp",
         activeSeason: activeSeason.activeSeason,
+        activeProfile: activeProfile.activeProfile,
+        characterName: character.meta.name,
+        characterClass: character.meta.class,
         activeVersion: changelog.activeVersion,
         lastSyncedAt: changelog.lastSyncedAt,
         characterUpdatedAt: character.meta.updatedAt,
@@ -218,6 +222,12 @@ export function createServerApp(options?: ServerAppOptions): {
     next();
   };
 
+  const getRequestedProfileId = (req: Request): string | undefined => {
+    const queryVal = typeof req.query.profile === "string" ? req.query.profile.trim() : "";
+    const headerVal = req.header("x-profile-id")?.trim() ?? "";
+    return queryVal || headerVal || undefined;
+  };
+
   app.post(
     "/api/ingest/item",
     requireLocalhost,
@@ -234,40 +244,49 @@ export function createServerApp(options?: ServerAppOptions): {
 
       try {
         const data = parsed.data;
+        const profileId = await store.resolveProfileId(getRequestedProfileId(req));
         if ("kind" in data && data.kind === "seasonal_item") {
-          const updated = await store.patchCharacter({
-            seasonalLoadout: {
-              systemName: data.systemName,
-              upsertSlottedItems: [data.item],
+          const updated = await store.patchCharacter(
+            {
+              seasonalLoadout: {
+                systemName: data.systemName,
+                upsertSlottedItems: [data.item],
+              },
             },
-          });
+            profileId
+          );
           if (process.env.VITEST !== "true") {
             console.log(
-              `[ingest] ${new Date().toLocaleTimeString()} seasonal -> ${data.item.name}`
+              `[ingest] ${new Date().toLocaleTimeString()} [${profileId}] seasonal -> ${data.item.name}`
             );
           }
           res.status(200).json({
             status: "ok",
             kind: "seasonal_item",
+            profileId,
             updatedAt: updated.meta.updatedAt,
             seasonalLoadout: updated.seasonalLoadout,
           });
           return;
         }
 
-        const updated = await store.patchCharacter({
-          gear: {
-            [data.slot]: data.item,
+        const updated = await store.patchCharacter(
+          {
+            gear: {
+              [data.slot]: data.item,
+            },
           },
-        });
+          profileId
+        );
         if (process.env.VITEST !== "true") {
           console.log(
-            `[ingest] ${new Date().toLocaleTimeString()} gear:${data.slot} -> ${data.item.name} (${data.item.rarity}, IP ${data.item.itemPower})`
+            `[ingest] ${new Date().toLocaleTimeString()} [${profileId}] gear:${data.slot} -> ${data.item.name} (${data.item.rarity}, IP ${data.item.itemPower})`
           );
         }
         res.status(200).json({
           status: "ok",
           kind: "gear_tooltip",
+          profileId,
           slot: data.slot,
           updatedAt: updated.meta.updatedAt,
           item: updated.gear[data.slot],
@@ -296,6 +315,7 @@ export function createServerApp(options?: ServerAppOptions): {
 
       try {
         const data = parsed.data;
+        const profileId = await store.resolveProfileId(getRequestedProfileId(req));
         let patch;
         if ("kind" in data && data.kind === "stat_sheet") {
           patch = {
@@ -311,13 +331,16 @@ export function createServerApp(options?: ServerAppOptions): {
           patch = data;
         }
 
-        const updated = await store.patchCharacter(patch);
+        const updated = await store.patchCharacter(patch, profileId);
         if (process.env.VITEST !== "true") {
           const label = "kind" in data ? data.kind : "character_patch";
-          console.log(`[ingest] ${new Date().toLocaleTimeString()} state -> ${label}`);
+          console.log(
+            `[ingest] ${new Date().toLocaleTimeString()} [${profileId}] state -> ${label}`
+          );
         }
         res.status(200).json({
           status: "ok",
+          profileId,
           updatedAt: updated.meta.updatedAt,
           meta: updated.meta,
           inventory: updated.inventory,
@@ -347,21 +370,25 @@ export function createServerApp(options?: ServerAppOptions): {
 
       try {
         const data = parsed.data;
+        const profileId = await store.resolveProfileId(getRequestedProfileId(req));
         const [character, buildTarget] = await Promise.all([
-          store.readCharacter(),
-          store.readBuildTarget(),
+          store.readCharacter(profileId),
+          store.readBuildTarget(profileId),
         ]);
 
         const equippedBaseline = data.equippedItem ?? character.gear[data.slot];
         const createdAt = new Date().toISOString();
-        await store.writePendingComparison({
-          createdAt,
-          source: "kind" in data ? "screenshot" : "api",
-          slot: data.slot,
-          equippedItem: equippedBaseline,
-          candidateItem: data.candidateItem,
-          notes: data.notes,
-        });
+        await store.writePendingComparison(
+          {
+            createdAt,
+            source: "kind" in data ? "screenshot" : "api",
+            slot: data.slot,
+            equippedItem: equippedBaseline,
+            candidateItem: data.candidateItem,
+            notes: data.notes,
+          },
+          profileId
+        );
 
         const comparison = compareGearItems(
           data.slot,
@@ -373,13 +400,14 @@ export function createServerApp(options?: ServerAppOptions): {
         if (process.env.VITEST !== "true") {
           const vsName = equippedBaseline?.name ?? "(empty)";
           console.log(
-            `[ingest] ${new Date().toLocaleTimeString()} compare:${data.slot} -> ${data.candidateItem.name} vs ${vsName} (verdict: ${comparison.verdict})`
+            `[ingest] ${new Date().toLocaleTimeString()} [${profileId}] compare:${data.slot} -> ${data.candidateItem.name} vs ${vsName} (verdict: ${comparison.verdict})`
           );
         }
 
         res.status(200).json({
           status: "ok",
           kind: "gear_compare",
+          profileId,
           createdAt,
           comparison,
         });

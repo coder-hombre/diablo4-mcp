@@ -219,6 +219,7 @@ describe("Streamable HTTP MCP server & local ingest API", () => {
         "get_season_changelog",
         "sync_season_data",
         "compare_gear",
+        "manage_characters",
       ])
     );
     expect(tools.find((t) => t.name === "get_farming_plan")?.annotations?.readOnlyHint).toBe(true);
@@ -524,5 +525,86 @@ describe("Streamable HTTP MCP server & local ingest API", () => {
       amulet: { name: string };
     });
     expect(charGear.amulet.name).toBe("Arcane Pendant of Precision");
+
+    // Multi-character flow via manage_characters + ingest routing to newly active alt
+    const createAltResp = await sendMcpJsonRpc(srv.mcpUrl, {
+      jsonrpc: "2.0",
+      id: 92,
+      method: "tools/call",
+      params: {
+        name: "manage_characters",
+        arguments: {
+          action: "create",
+          profileId: "vex",
+          name: "Vex",
+          class: "Necromancer",
+          buildName: "Blood Wave Necromancer",
+          tormentTier: 4,
+          activate: true,
+        },
+      },
+    });
+    const createdAlt = parseToolJsonText(createAltResp.body);
+    expect(createdAlt.status).toBe("created");
+    expect(createdAlt.profileId).toBe("vex");
+
+    // Ingesting an item now routes automatically to active profile "vex" without touching "default"
+    const altIngestRes = await fetch(`${srv.baseUrl}/api/ingest/item`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Ingest-Api-Key": "my-local-key",
+      },
+      body: JSON.stringify({
+        kind: "gear_tooltip",
+        slot: "pants",
+        item: {
+          name: "Kessime's Legacy",
+          rarity: "Unique",
+          itemPower: 800,
+          maxItemPowerForTier: 800,
+          greaterAffixes: ["+180% Ultimate Damage"],
+          affixes: ["+180% Ultimate Damage", "+14% Damage Reduction while Fortified"],
+          masterworkLevel: 8,
+          seasonalModifiers: {},
+          lockedForNow: false,
+        },
+      }),
+    });
+    expect(altIngestRes.status).toBe(200);
+    const altIngestJson = (await altIngestRes.json()) as { profileId: string };
+    expect(altIngestJson.profileId).toBe("vex");
+
+    // List profiles shows both "default" (inactive) and "vex" (active)
+    const listProfResp = await sendMcpJsonRpc(srv.mcpUrl, {
+      jsonrpc: "2.0",
+      id: 93,
+      method: "tools/call",
+      params: { name: "manage_characters", arguments: { action: "list" } },
+    });
+    const listProf = parseToolJsonText(listProfResp.body);
+    expect(listProf.activeProfile).toBe("vex");
+    expect(listProf.totalProfiles).toBe(2);
+
+    // Switch back to default by name ("Aurelia") and confirm default pants are still Tibault's Will
+    const switchResp = await sendMcpJsonRpc(srv.mcpUrl, {
+      jsonrpc: "2.0",
+      id: 94,
+      method: "tools/call",
+      params: {
+        name: "manage_characters",
+        arguments: { action: "switch", profileId: "Aurelia" },
+      },
+    });
+    expect(parseToolJsonText(switchResp.body).activeProfile).toBe("default");
+
+    const defStateResp = await sendMcpJsonRpc(srv.mcpUrl, {
+      jsonrpc: "2.0",
+      id: 95,
+      method: "tools/call",
+      params: { name: "get_character_state", arguments: { section: "gear" } },
+    });
+    const defGear = parseToolJsonText(defStateResp.body).gear as { pants: { name: string } };
+    expect(defGear.pants.name).toBe("Tibault's Will");
   });
 });

@@ -69,9 +69,13 @@ if (-not $Inline) {
 }
 
 $isGitInstall = (Test-Path ".git") -and (Get-Command "git" -ErrorAction SilentlyContinue)
+$beforeSha = ""
+$afterSha = ""
+$targetTagDisplay = ""
 
 if ($isGitInstall) {
   Write-Host "[1/4] Git install detected — pulling latest changes..." -ForegroundColor Cyan
+  $beforeSha = (& git rev-parse --short HEAD).Trim()
   git fetch --tags origin
   git pull --ff-only
   if ($LASTEXITCODE -ne 0) {
@@ -79,6 +83,13 @@ if ($isGitInstall) {
     Write-Host "[ERROR] git pull --ff-only failed (you may have local edits to tracked files)." -ForegroundColor Red
     Write-Host "        Run 'git status' to inspect, then retry update-diablo-mcp.bat." -ForegroundColor Yellow
     exit 1
+  }
+  $afterSha = (& git rev-parse --short HEAD).Trim()
+  if (-not $Force -and $beforeSha -eq $afterSha) {
+    Write-Host ""
+    Write-Host "Already up to date (v$oldVersion, commit $afterSha)." -ForegroundColor Green
+    Write-Host "(Run with -Force to reinstall dependencies and rebuild anyway.)" -ForegroundColor DarkGray
+    exit 0
   }
 } else {
   Write-Host "[1/4] Checking GitHub for latest release ($repoSlug)..." -ForegroundColor Cyan
@@ -91,6 +102,7 @@ if ($isGitInstall) {
     $remoteTag = [string]$release.tag_name
     if ($remoteTag) {
       $targetLabel = $remoteTag
+      $targetTagDisplay = $remoteTag.TrimStart("v", "V")
       if (-not $Force -and (Parse-Version $remoteTag) -le (Parse-Version $oldVersion)) {
         Write-Host "You are already on the latest release (v$oldVersion)." -ForegroundColor Green
         Write-Host "(Run with -Force to reinstall anyway.)" -ForegroundColor DarkGray
@@ -128,6 +140,7 @@ if ($isGitInstall) {
       "data\pending-compare.json"
     )
     $protectedPrefixes = @(
+      "data\profiles\",
       "inbox\",
       "node_modules\",
       ".git\"
@@ -174,9 +187,19 @@ if (-not $Inline) {
 }
 
 $newVersion = Get-LocalVersion
+$displayNew = if ($newVersion -ne $oldVersion) {
+  "v$oldVersion -> v$newVersion"
+} elseif ($targetTagDisplay -and $targetTagDisplay -ne $oldVersion) {
+  "v$oldVersion -> v$targetTagDisplay"
+} elseif ($beforeSha -and $afterSha -and $beforeSha -ne $afterSha) {
+  "v$newVersion ($beforeSha -> $afterSha)"
+} else {
+  "v$newVersion (rebuilt)"
+}
+
 Write-Host ""
 Write-Host "=============================================" -ForegroundColor Green
-Write-Host "   Update Complete! (v$oldVersion -> v$newVersion)" -ForegroundColor Green
+Write-Host "   Update Complete! ($displayNew)" -ForegroundColor Green
 Write-Host "=============================================" -ForegroundColor Green
 Write-Host "Your .env, character.json, build-target.json, and inbox were preserved." -ForegroundColor Green
 if (-not $Inline) {

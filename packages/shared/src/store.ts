@@ -3,6 +3,8 @@ import fsSync from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import {
+  ActiveProfileConfig,
+  ActiveProfileSchema,
   ActiveSeasonConfig,
   ActiveSeasonSchema,
   BuildTarget,
@@ -21,6 +23,32 @@ import {
   SeasonFarms,
   SeasonFarmsSchema,
 } from "./schemas/index.js";
+
+export interface ProfileSummary {
+  profileId: string;
+  isActive: boolean;
+  name: string;
+  class: string;
+  buildName: string;
+  tormentTier: number;
+  comfortableBossTormentTier: number;
+  paragonLevel: number;
+  updatedAt: string;
+}
+
+export interface CreateProfileOptions {
+  name: string;
+  class: string;
+  buildName?: string;
+  tormentTier?: number;
+  comfortableBossTormentTier?: number;
+  paragonLevel?: number;
+  gold?: number;
+  activeSeason?: string;
+  seasonalSystemName?: string;
+  copyFromProfile?: string;
+  activate?: boolean;
+}
 
 export async function atomicWriteJson(filePath: string, data: unknown): Promise<void> {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
@@ -76,8 +104,52 @@ export class DataStore {
     this.dataDir = resolveWorkspacePath(rawDir);
   }
 
+  public get profilesDir(): string {
+    return path.join(this.dataDir, "profiles");
+  }
+
+  public get activeProfilePath(): string {
+    return path.join(this.profilesDir, "active.json");
+  }
+
+  public normalizeProfileId(rawId: string): string {
+    const slug = rawId
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    if (!slug) {
+      throw new Error(`Invalid profileId "${rawId}". Use letters, numbers, or hyphens.`);
+    }
+    return slug;
+  }
+
+  public characterPathFor(profileId = "default"): string {
+    if (profileId === "default") {
+      return path.join(this.dataDir, "character.json");
+    }
+    const id = this.normalizeProfileId(profileId);
+    return path.join(this.profilesDir, id, "character.json");
+  }
+
+  public buildTargetPathFor(profileId = "default"): string {
+    if (profileId === "default") {
+      return path.join(this.dataDir, "build-target.json");
+    }
+    const id = this.normalizeProfileId(profileId);
+    return path.join(this.profilesDir, id, "build-target.json");
+  }
+
+  public pendingComparePathFor(profileId = "default"): string {
+    if (profileId === "default") {
+      return path.join(this.dataDir, "pending-compare.json");
+    }
+    const id = this.normalizeProfileId(profileId);
+    return path.join(this.profilesDir, id, "pending-compare.json");
+  }
+
   public get characterPath(): string {
-    return path.join(this.dataDir, "character.json");
+    return this.characterPathFor("default");
   }
 
   public get characterExamplePath(): string {
@@ -85,7 +157,7 @@ export class DataStore {
   }
 
   public get buildTargetPath(): string {
-    return path.join(this.dataDir, "build-target.json");
+    return this.buildTargetPathFor("default");
   }
 
   public get buildTargetExamplePath(): string {
@@ -101,7 +173,270 @@ export class DataStore {
   }
 
   public get pendingComparePath(): string {
-    return path.join(this.dataDir, "pending-compare.json");
+    return this.pendingComparePathFor("default");
+  }
+
+  public async readActiveProfile(): Promise<ActiveProfileConfig> {
+    try {
+      const raw = await readJsonFile(this.activeProfilePath);
+      return ActiveProfileSchema.parse(raw);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
+        return {
+          activeProfile: "default",
+          updatedAt: new Date(0).toISOString(),
+        };
+      }
+      throw error;
+    }
+  }
+
+  public async resolveProfileId(profileIdOrName?: string): Promise<string> {
+    if (!profileIdOrName || !profileIdOrName.trim()) {
+      return (await this.readActiveProfile()).activeProfile;
+    }
+    const raw = profileIdOrName.trim();
+    if (raw.toLowerCase() === "default") return "default";
+    const profiles = await this.listProfiles();
+    const byId = profiles.find(
+      (p) => p.profileId.toLowerCase() === raw.toLowerCase()
+    );
+    if (byId) return byId.profileId;
+    const byName = profiles.find(
+      (p) => p.name.toLowerCase() === raw.toLowerCase()
+    );
+    if (byName) return byName.profileId;
+    return this.normalizeProfileId(raw);
+  }
+
+  public async setActiveProfile(profileIdOrName: string): Promise<ActiveProfileConfig> {
+    const resolved = await this.resolveProfileId(profileIdOrName);
+    // Validate that the profile exists and parses cleanly
+    await this.readCharacterById(resolved);
+    const next: ActiveProfileConfig = {
+      activeProfile: resolved,
+      updatedAt: new Date().toISOString(),
+    };
+    await atomicWriteJson(this.activeProfilePath, next);
+    return next;
+  }
+
+  private async readCharacterById(resolvedId: string): Promise<CharacterState> {
+    const targetPath = this.characterPathFor(resolvedId);
+    try {
+      const raw = await readJsonFile(targetPath);
+      return CharacterSchema.parse(raw);
+    } catch (error) {
+      if (resolvedId === "default" && (error as NodeJS.ErrnoException)?.code === "ENOENT") {
+        const rawExample = await readJsonFile(this.characterExamplePath);
+        return CharacterSchema.parse(rawExample);
+      }
+      throw error;
+    }
+  }
+
+  private async readBuildTargetById(resolvedId: string): Promise<BuildTarget> {
+    const targetPath = this.buildTargetPathFor(resolvedId);
+    try {
+      const raw = await readJsonFile(targetPath);
+      return BuildTargetSchema.parse(raw);
+    } catch (error) {
+      if (resolvedId === "default" && (error as NodeJS.ErrnoException)?.code === "ENOENT") {
+        const rawExample = await readJsonFile(this.buildTargetExamplePath);
+        return BuildTargetSchema.parse(rawExample);
+      }
+      throw error;
+    }
+  }
+
+  public async listProfiles(): Promise<ProfileSummary[]> {
+    const active = (await this.readActiveProfile()).activeProfile;
+    const ids = new Set<string>(["default"]);
+
+    try {
+      const entries = await fs.readdir(this.profilesDir, { withFileTypes: true });
+      for (const entry of entries) {
+        if (!entry.isDirectory()) continue;
+        const candidate = path.join(this.profilesDir, entry.name, "character.json");
+        try {
+          await fs.access(candidate);
+          ids.add(entry.name);
+        } catch {
+          // Ignore folders without character.json
+        }
+      }
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") throw error;
+    }
+
+    const summaries: ProfileSummary[] = [];
+    for (const id of Array.from(ids).sort()) {
+      try {
+        const [char, build] = await Promise.all([
+          this.readCharacterById(id),
+          this.readBuildTargetById(id),
+        ]);
+        summaries.push({
+          profileId: id,
+          isActive: id === active,
+          name: char.meta.name,
+          class: char.meta.class,
+          buildName: build.buildName,
+          tormentTier: char.meta.tormentTier,
+          comfortableBossTormentTier: char.meta.comfortableBossTormentTier,
+          paragonLevel: char.meta.paragonLevel,
+          updatedAt: char.meta.updatedAt,
+        });
+      } catch {
+        // Skip unreadable profile directories
+      }
+    }
+
+    return summaries;
+  }
+
+  public async createProfile(
+    rawProfileId: string,
+    options: CreateProfileOptions
+  ): Promise<{
+    profileId: string;
+    activated: boolean;
+    character: CharacterState;
+    buildTarget: BuildTarget;
+  }> {
+    const profileId = this.normalizeProfileId(rawProfileId);
+    if (profileId === "default") {
+      throw new Error('Cannot create profile "default" — it already exists as the primary profile.');
+    }
+
+    const charPath = this.characterPathFor(profileId);
+    if (fsSync.existsSync(charPath)) {
+      throw new Error(`Profile "${profileId}" already exists.`);
+    }
+
+    let baseCharacter: CharacterState;
+    let baseBuild: BuildTarget;
+
+    if (options.copyFromProfile) {
+      const sourceId = await this.resolveProfileId(options.copyFromProfile);
+      baseCharacter = await this.readCharacter(sourceId);
+      baseBuild = await this.readBuildTarget(sourceId);
+    } else {
+      const activeSeason =
+        options.activeSeason ?? (await this.readActiveSeason()).activeSeason;
+      baseCharacter = {
+        meta: {
+          name: options.name,
+          class: options.class,
+          activeSeason,
+          tormentTier: options.tormentTier ?? 1,
+          comfortableBossTormentTier:
+            options.comfortableBossTormentTier ?? options.tormentTier ?? 1,
+          paragonLevel: options.paragonLevel ?? 0,
+          gold: options.gold ?? 0,
+          updatedAt: new Date().toISOString(),
+        },
+        gear: {},
+        seasonalLoadout: {
+          systemName: options.seasonalSystemName ?? "Seasonal Loadout",
+          containers: [],
+          slottedItems: [],
+        },
+        inventory: {},
+        stats: {
+          armor: 0,
+          resistances: {},
+          critChance: 0,
+          critDamage: 0,
+          attackSpeed: 0,
+          cooldownReduction: 0,
+          resourceStats: {},
+          extra: {},
+        },
+      };
+      baseBuild = {
+        buildName: options.buildName ?? `${options.class} Endgame Build`,
+        class: options.class,
+        priorityOrder: [
+          "weapon",
+          "amulet",
+          "helm",
+          "chest",
+          "gloves",
+          "pants",
+          "boots",
+          "ring1",
+          "ring2",
+          "offhand",
+          "seasonal",
+        ],
+        slots: {},
+        seasonalGoals: [],
+        statTargets: {
+          armor: 1000,
+          resistancesMin: 70,
+        },
+        notes: "",
+      };
+    }
+
+    const nextCharacter: CharacterState = {
+      ...baseCharacter,
+      meta: {
+        ...baseCharacter.meta,
+        name: options.name,
+        class: options.class,
+        activeSeason: options.activeSeason ?? baseCharacter.meta.activeSeason,
+        tormentTier: options.tormentTier ?? baseCharacter.meta.tormentTier,
+        comfortableBossTormentTier:
+          options.comfortableBossTormentTier ??
+          baseCharacter.meta.comfortableBossTormentTier,
+        paragonLevel: options.paragonLevel ?? baseCharacter.meta.paragonLevel,
+        gold: options.gold ?? baseCharacter.meta.gold,
+        updatedAt: new Date().toISOString(),
+      },
+    };
+
+    const nextBuild: BuildTarget = {
+      ...baseBuild,
+      buildName: options.buildName ?? baseBuild.buildName,
+      class: options.class,
+    };
+
+    const savedCharacter = await this.writeCharacter(nextCharacter, profileId);
+    const savedBuild = await this.writeBuildTarget(nextBuild, profileId);
+
+    let activated = false;
+    if (options.activate) {
+      await this.setActiveProfile(profileId);
+      activated = true;
+    }
+
+    return {
+      profileId,
+      activated,
+      character: savedCharacter,
+      buildTarget: savedBuild,
+    };
+  }
+
+  public async deleteProfile(profileIdOrName: string): Promise<{ deletedProfileId: string }> {
+    const resolved = await this.resolveProfileId(profileIdOrName);
+    if (resolved === "default") {
+      throw new Error('Cannot delete the "default" profile.');
+    }
+    const active = (await this.readActiveProfile()).activeProfile;
+    if (resolved === active) {
+      throw new Error(
+        `Cannot delete active profile "${resolved}". Switch to another character first.`
+      );
+    }
+    const dir = path.join(this.profilesDir, resolved);
+    if (!fsSync.existsSync(dir)) {
+      throw new Error(`Profile "${resolved}" not found.`);
+    }
+    await fs.rm(dir, { recursive: true, force: true });
+    return { deletedProfileId: resolved };
   }
 
   public seasonFarmsPath(seasonId: string): string {
@@ -111,20 +446,16 @@ export class DataStore {
     return path.join(this.dataDir, "seasons", seasonId, "farms.json");
   }
 
-  public async readCharacter(): Promise<CharacterState> {
-    try {
-      const raw = await readJsonFile(this.characterPath);
-      return CharacterSchema.parse(raw);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
-        const rawExample = await readJsonFile(this.characterExamplePath);
-        return CharacterSchema.parse(rawExample);
-      }
-      throw error;
-    }
+  public async readCharacter(profileId?: string): Promise<CharacterState> {
+    const resolved = await this.resolveProfileId(profileId);
+    return this.readCharacterById(resolved);
   }
 
-  public async writeCharacter(character: CharacterState): Promise<CharacterState> {
+  public async writeCharacter(
+    character: CharacterState,
+    profileId?: string
+  ): Promise<CharacterState> {
+    const resolved = await this.resolveProfileId(profileId);
     const validated = CharacterSchema.parse({
       ...character,
       meta: {
@@ -132,13 +463,17 @@ export class DataStore {
         updatedAt: new Date().toISOString(),
       },
     });
-    await atomicWriteJson(this.characterPath, validated);
+    await atomicWriteJson(this.characterPathFor(resolved), validated);
     return validated;
   }
 
-  public async patchCharacter(patchInput: CharacterPatch): Promise<CharacterState> {
+  public async patchCharacter(
+    patchInput: CharacterPatch,
+    profileId?: string
+  ): Promise<CharacterState> {
+    const resolved = await this.resolveProfileId(profileId);
     const patch = CharacterPatchSchema.parse(patchInput);
-    const current = await this.readCharacter();
+    const current = await this.readCharacter(resolved);
 
     const nextGear: CharacterState["gear"] = { ...current.gear };
     if (patch.gear) {
@@ -277,31 +612,31 @@ export class DataStore {
       stats: nextStats,
     };
 
-    return this.writeCharacter(merged);
+    return this.writeCharacter(merged, resolved);
   }
 
-  public async readBuildTarget(): Promise<BuildTarget> {
-    try {
-      const raw = await readJsonFile(this.buildTargetPath);
-      return BuildTargetSchema.parse(raw);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
-        const rawExample = await readJsonFile(this.buildTargetExamplePath);
-        return BuildTargetSchema.parse(rawExample);
-      }
-      throw error;
-    }
+  public async readBuildTarget(profileId?: string): Promise<BuildTarget> {
+    const resolved = await this.resolveProfileId(profileId);
+    return this.readBuildTargetById(resolved);
   }
 
-  public async writeBuildTarget(buildTarget: BuildTarget): Promise<BuildTarget> {
+  public async writeBuildTarget(
+    buildTarget: BuildTarget,
+    profileId?: string
+  ): Promise<BuildTarget> {
+    const resolved = await this.resolveProfileId(profileId);
     const validated = BuildTargetSchema.parse(buildTarget);
-    await atomicWriteJson(this.buildTargetPath, validated);
+    await atomicWriteJson(this.buildTargetPathFor(resolved), validated);
     return validated;
   }
 
-  public async patchBuildTarget(patchInput: BuildTargetPatch): Promise<BuildTarget> {
+  public async patchBuildTarget(
+    patchInput: BuildTargetPatch,
+    profileId?: string
+  ): Promise<BuildTarget> {
+    const resolved = await this.resolveProfileId(profileId);
     const patch = BuildTargetPatchSchema.parse(patchInput);
-    const current = await this.readBuildTarget();
+    const current = await this.readBuildTarget(resolved);
 
     const nextSlots: BuildTarget["slots"] = { ...current.slots };
     if (patch.slots) {
@@ -350,7 +685,7 @@ export class DataStore {
       notes: patch.notes ?? current.notes,
     };
 
-    return this.writeBuildTarget(merged);
+    return this.writeBuildTarget(merged, resolved);
   }
 
   public async readActiveSeason(): Promise<ActiveSeasonConfig> {
@@ -412,9 +747,10 @@ export class DataStore {
     return validated;
   }
 
-  public async readPendingComparison(): Promise<PendingComparison | null> {
+  public async readPendingComparison(profileId?: string): Promise<PendingComparison | null> {
+    const resolved = await this.resolveProfileId(profileId);
     try {
-      const raw = await readJsonFile(this.pendingComparePath);
+      const raw = await readJsonFile(this.pendingComparePathFor(resolved));
       return PendingComparisonSchema.parse(raw);
     } catch (error) {
       if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
@@ -425,16 +761,21 @@ export class DataStore {
   }
 
   public async writePendingComparison(
-    comparison: PendingComparison
+    comparison: PendingComparison,
+    profileId?: string
   ): Promise<PendingComparison> {
+    const resolved = await this.resolveProfileId(profileId);
     const validated = PendingComparisonSchema.parse(comparison);
-    await atomicWriteJson(this.pendingComparePath, validated);
+    await atomicWriteJson(this.pendingComparePathFor(resolved), validated);
     return validated;
   }
 
-  public async clearPendingComparison(): Promise<void> {
-    await fs.unlink(this.pendingComparePath).catch((err: NodeJS.ErrnoException) => {
-      if (err?.code !== "ENOENT") throw err;
-    });
+  public async clearPendingComparison(profileId?: string): Promise<void> {
+    const resolved = await this.resolveProfileId(profileId);
+    await fs
+      .unlink(this.pendingComparePathFor(resolved))
+      .catch((err: NodeJS.ErrnoException) => {
+        if (err?.code !== "ENOENT") throw err;
+      });
   }
 }

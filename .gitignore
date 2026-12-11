@@ -6,6 +6,7 @@ Diablo4-MCP.exe
 data/character.json
 data/build-target.json
 data/pending-compare.json
+data/profiles/
 inbox/screenshots/*
 !inbox/screenshots/.gitkeep
 inbox/processed/*

@@ -51,7 +51,7 @@ export function createD4McpServer(
     {
       title: "Get Ranked Diablo 4 Farming Plan",
       description:
-        "Primary Diablo 4 decision engine. Diffs live character gear, seasonal loadout, stats, and inventory keys against the target build, cross-references the active season's farms, boss loot tables, crafting recipes, seasonal passives, and recent patch notes, and returns a ranked farming plan with Torment tier guidance and key-spending order.",
+        "Primary Diablo 4 decision engine. Diffs live character gear, seasonal loadout, stats, and inventory keys against the target build, cross-references the active season's farms, boss loot tables, crafting recipes, seasonal passives, and recent patch notes, and returns a ranked farming plan with Torment tier guidance and key-spending order. Defaults to the currently active character profile unless profileId (or character name) is specified.",
       inputSchema: {
         focus: z
           .enum(["all", "gear", "seasonal", "keys", "bossing"])
@@ -64,6 +64,10 @@ export function createD4McpServer(
           .max(480)
           .optional()
           .describe("Optional play session duration in minutes to size the plan."),
+        profileId: z
+          .string()
+          .optional()
+          .describe("Optional character profile ID or character name (defaults to the active character)."),
       },
       annotations: {
         readOnlyHint: true,
@@ -72,10 +76,11 @@ export function createD4McpServer(
         openWorldHint: false,
       },
     },
-    async ({ focus, timeBudgetMinutes }) => {
+    async ({ focus, timeBudgetMinutes, profileId }) => {
+      const resolvedProfile = await store.resolveProfileId(profileId);
       const [character, buildTarget, farms, changelog] = await Promise.all([
-        store.readCharacter(),
-        store.readBuildTarget(),
+        store.readCharacter(resolvedProfile),
+        store.readBuildTarget(resolvedProfile),
         store.readSeasonFarms(),
         store.readChangelog(),
       ]);
@@ -84,7 +89,10 @@ export function createD4McpServer(
         focus: focus ?? "all",
         timeBudgetMinutes,
       });
-      return jsonTextResult(plan);
+      return jsonTextResult({
+        profileId: resolvedProfile,
+        ...plan,
+      });
     }
   );
 
@@ -94,12 +102,16 @@ export function createD4McpServer(
     {
       title: "Get Character State & Build Gaps",
       description:
-        "Reads the player's current Diablo 4 character state (gear, seasonal loadout, inventory keys/materials, stats, meta) and/or target build and programmatic gap analysis. Filterable by section.",
+        "Reads a Diablo 4 character's state (gear, seasonal loadout, inventory keys/materials, stats, meta) and/or target build and programmatic gap analysis. Filterable by section and optional profileId (or character name).",
       inputSchema: {
         section: z
           .enum(["all", "gear", "seasonal", "inventory", "stats", "build", "gaps"])
           .optional()
           .describe("Section to return (defaults to 'all')."),
+        profileId: z
+          .string()
+          .optional()
+          .describe("Optional character profile ID or character name (defaults to the active character)."),
       },
       annotations: {
         readOnlyHint: true,
@@ -108,18 +120,20 @@ export function createD4McpServer(
         openWorldHint: false,
       },
     },
-    async ({ section }) => {
+    async ({ section, profileId }) => {
       const targetSection = section ?? "all";
+      const resolvedProfile = await store.resolveProfileId(profileId);
       const [character, buildTarget] = await Promise.all([
-        store.readCharacter(),
-        store.readBuildTarget(),
+        store.readCharacter(resolvedProfile),
+        store.readBuildTarget(resolvedProfile),
       ]);
 
       if (targetSection === "gear") {
-        return jsonTextResult({ meta: character.meta, gear: character.gear });
+        return jsonTextResult({ profileId: resolvedProfile, meta: character.meta, gear: character.gear });
       }
       if (targetSection === "seasonal") {
         return jsonTextResult({
+          profileId: resolvedProfile,
           meta: character.meta,
           seasonalLoadout: character.seasonalLoadout,
           seasonalGoals: buildTarget.seasonalGoals,
@@ -127,6 +141,7 @@ export function createD4McpServer(
       }
       if (targetSection === "inventory") {
         return jsonTextResult({
+          profileId: resolvedProfile,
           meta: {
             name: character.meta.name,
             gold: character.meta.gold,
@@ -137,16 +152,18 @@ export function createD4McpServer(
       }
       if (targetSection === "stats") {
         return jsonTextResult({
+          profileId: resolvedProfile,
           meta: character.meta,
           stats: character.stats,
           statTargets: buildTarget.statTargets,
         });
       }
       if (targetSection === "build") {
-        return jsonTextResult({ buildTarget });
+        return jsonTextResult({ profileId: resolvedProfile, buildTarget });
       }
       if (targetSection === "gaps") {
         return jsonTextResult({
+          profileId: resolvedProfile,
           meta: character.meta,
           buildName: buildTarget.buildName,
           gaps: analyzeGaps(character, buildTarget),
@@ -154,6 +171,7 @@ export function createD4McpServer(
       }
 
       return jsonTextResult({
+        profileId: resolvedProfile,
         character,
         buildTarget,
         gaps: analyzeGaps(character, buildTarget),
@@ -167,8 +185,12 @@ export function createD4McpServer(
     {
       title: "Update Character State or Build Targets",
       description:
-        "Validates and merges partial updates from chat into character.json and/or build-target.json: new gear drops, locking/unlocking a slot, key count changes (absolute or deltas), Torment tier bumps, seasonal loadout updates, or build target edits. To delete a key inside gear[slot].seasonalModifiers, pass { key: null } or set seasonalModifiers: null to clear all modifiers on that slot; equipping a new item name automatically clears the previous item's seasonalModifiers and aspect. Automatically bumps updatedAt.",
+        "Validates and merges partial updates from chat into a character's character.json and/or build-target.json: new gear drops, locking/unlocking a slot, key count changes (absolute or deltas), Torment tier bumps, seasonal loadout updates, or build target edits. To delete a key inside gear[slot].seasonalModifiers, pass { key: null } or set seasonalModifiers: null to clear all modifiers on that slot; equipping a new item name automatically clears the previous item's seasonalModifiers and aspect. Targets the active character unless profileId (or character name) is specified.",
       inputSchema: {
+        profileId: z
+          .string()
+          .optional()
+          .describe("Optional character profile ID or character name (defaults to the active character)."),
         characterPatch: CharacterPatchSchema.optional().describe(
           "Partial character updates (meta, gear slots, seasonalLoadout, inventory, inventoryDeltas, stats)."
         ),
@@ -183,7 +205,7 @@ export function createD4McpServer(
         openWorldHint: false,
       },
     },
-    async ({ characterPatch, buildTargetPatch }) => {
+    async ({ profileId, characterPatch, buildTargetPatch }) => {
       if (!characterPatch && !buildTargetPatch) {
         return {
           isError: true,
@@ -196,18 +218,20 @@ export function createD4McpServer(
         };
       }
 
-      let updatedCharacter = await store.readCharacter();
-      let updatedBuild = await store.readBuildTarget();
+      const resolvedProfile = await store.resolveProfileId(profileId);
+      let updatedCharacter = await store.readCharacter(resolvedProfile);
+      let updatedBuild = await store.readBuildTarget(resolvedProfile);
 
       if (characterPatch) {
-        updatedCharacter = await store.patchCharacter(characterPatch);
+        updatedCharacter = await store.patchCharacter(characterPatch, resolvedProfile);
       }
       if (buildTargetPatch) {
-        updatedBuild = await store.patchBuildTarget(buildTargetPatch);
+        updatedBuild = await store.patchBuildTarget(buildTargetPatch, resolvedProfile);
       }
 
       return jsonTextResult({
         status: "updated",
+        profileId: resolvedProfile,
         updatedAt: updatedCharacter.meta.updatedAt,
         character: updatedCharacter,
         buildTarget: updatedBuild,
@@ -391,8 +415,12 @@ export function createD4McpServer(
     {
       title: "Compare Two Gear Items Against Target Build",
       description:
-        "Evaluates a candidate gear drop against the currently equipped item (and target build in build-target.json) without modifying character.json. Call with NO arguments to inspect the latest side-by-side comparison screenshot captured via /api/ingest/compare, or pass slot + candidateItem (and optional equippedItem) directly from chat. Returns a clear upgrade/sidegrade/keep_equipped verdict, Item Power & affix diffs, seasonal modifier diffs, and required Masterworking/imprinting actions.",
+        "Evaluates a candidate gear drop against the currently equipped item (and target build in build-target.json) without modifying character.json. Call with NO arguments to inspect the latest side-by-side comparison screenshot captured via /api/ingest/compare for the active character, or pass slot + candidateItem (and optional equippedItem / profileId) directly from chat. Returns a clear upgrade/sidegrade/keep_equipped verdict, Item Power & affix diffs, seasonal modifier diffs, and required Masterworking/imprinting actions.",
       inputSchema: {
+        profileId: z
+          .string()
+          .optional()
+          .describe("Optional character profile ID or character name (defaults to the active character)."),
         slot: GearSlotSchema.optional().describe(
           "Gear slot to compare (required only when passing candidateItem directly from chat; omit to use the latest comparison screenshot)."
         ),
@@ -410,10 +438,11 @@ export function createD4McpServer(
         openWorldHint: false,
       },
     },
-    async ({ slot, candidateItem, equippedItem }) => {
+    async ({ profileId, slot, candidateItem, equippedItem }) => {
+      const resolvedProfile = await store.resolveProfileId(profileId);
       const [character, buildTarget] = await Promise.all([
-        store.readCharacter(),
-        store.readBuildTarget(),
+        store.readCharacter(resolvedProfile),
+        store.readBuildTarget(resolvedProfile),
       ]);
 
       if (candidateItem) {
@@ -436,17 +465,19 @@ export function createD4McpServer(
           buildTarget
         );
         return jsonTextResult({
+          profileId: resolvedProfile,
           source: "mcp_direct",
           comparison,
         });
       }
 
-      const pending = await store.readPendingComparison();
+      const pending = await store.readPendingComparison(resolvedProfile);
       if (!pending) {
         return jsonTextResult({
           status: "no_pending_comparison",
+          profileId: resolvedProfile,
           message:
-            "No side-by-side comparison screenshot is queued yet. Snap a side-by-side tooltip screenshot in Diablo 4 (equipped item next to a new drop) or pass slot + candidateItem directly.",
+            "No side-by-side comparison screenshot is queued for this character yet. Snap a side-by-side tooltip screenshot in Diablo 4 (equipped item next to a new drop) or pass slot + candidateItem directly.",
         });
       }
 
@@ -460,11 +491,172 @@ export function createD4McpServer(
 
       return jsonTextResult({
         status: "ok",
+        profileId: resolvedProfile,
         source: pending.source,
         createdAt: pending.createdAt,
         notes: pending.notes,
         comparison,
       });
+    }
+  );
+
+  // 8. manage_characters
+  server.registerTool(
+    "manage_characters",
+    {
+      title: "Manage Multiple Diablo 4 Characters",
+      description:
+        "List, create, switch between, or delete Diablo 4 character profiles. Switching the active character automatically routes future screenshot captures, comparisons, and farming plans to that character.",
+      inputSchema: {
+        action: z
+          .enum(["list", "switch", "create", "delete"])
+          .describe("Operation to perform on character profiles."),
+        profileId: z
+          .string()
+          .optional()
+          .describe(
+            "Profile ID (or character name when switching/deleting). For 'create', a short slug like 'kael-spiritborn' (defaults to slugified name)."
+          ),
+        name: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Character display name (required for action='create')."),
+        class: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Diablo 4 class, e.g. 'Spiritborn', 'Barbarian', 'Sorcerer', 'Necromancer', 'Rogue', 'Druid', 'Paladin', 'Warlock' (required for action='create')."),
+        buildName: z
+          .string()
+          .optional()
+          .describe("Target build name for action='create' (e.g. 'Quill Volley Spiritborn')."),
+        tormentTier: z.number().int().min(0).optional(),
+        comfortableBossTormentTier: z.number().int().min(0).optional(),
+        paragonLevel: z.number().int().min(0).optional(),
+        gold: z.number().min(0).optional(),
+        copyFromProfile: z
+          .string()
+          .optional()
+          .describe("Optional existing profile ID/name to clone gear/build from when creating an alt."),
+        activate: z
+          .boolean()
+          .optional()
+          .describe("Whether to immediately switch to the newly created character (defaults to true)."),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (args) => {
+      try {
+        if (args.action === "list") {
+          const [active, profiles] = await Promise.all([
+            store.readActiveProfile(),
+            store.listProfiles(),
+          ]);
+          return jsonTextResult({
+            activeProfile: active.activeProfile,
+            totalProfiles: profiles.length,
+            profiles,
+          });
+        }
+
+        if (args.action === "switch") {
+          if (!args.profileId) {
+            return {
+              isError: true,
+              content: [
+                {
+                  type: "text" as const,
+                  text: "Provide profileId (or character name) to switch to.",
+                },
+              ],
+            };
+          }
+          const switched = await store.setActiveProfile(args.profileId);
+          const character = await store.readCharacter(switched.activeProfile);
+          const buildTarget = await store.readBuildTarget(switched.activeProfile);
+          return jsonTextResult({
+            status: "switched",
+            activeProfile: switched.activeProfile,
+            characterName: character.meta.name,
+            class: character.meta.class,
+            buildName: buildTarget.buildName,
+            tormentTier: character.meta.tormentTier,
+          });
+        }
+
+        if (args.action === "create") {
+          if (!args.name || !args.class) {
+            return {
+              isError: true,
+              content: [
+                {
+                  type: "text" as const,
+                  text: "Both 'name' and 'class' are required when action='create'.",
+                },
+              ],
+            };
+          }
+          const rawId = args.profileId ?? args.name;
+          const created = await store.createProfile(rawId, {
+            name: args.name,
+            class: args.class,
+            buildName: args.buildName,
+            tormentTier: args.tormentTier,
+            comfortableBossTormentTier: args.comfortableBossTormentTier,
+            paragonLevel: args.paragonLevel,
+            gold: args.gold,
+            copyFromProfile: args.copyFromProfile,
+            activate: args.activate ?? true,
+          });
+          return jsonTextResult({
+            status: "created",
+            profileId: created.profileId,
+            activated: created.activated,
+            character: created.character.meta,
+            buildName: created.buildTarget.buildName,
+          });
+        }
+
+        if (args.action === "delete") {
+          if (!args.profileId) {
+            return {
+              isError: true,
+              content: [
+                {
+                  type: "text" as const,
+                  text: "Provide profileId (or character name) to delete.",
+                },
+              ],
+            };
+          }
+          const deleted = await store.deleteProfile(args.profileId);
+          return jsonTextResult({
+            status: "deleted",
+            ...deleted,
+          });
+        }
+
+        return {
+          isError: true,
+          content: [{ type: "text" as const, text: `Unsupported action: ${String(args.action)}` }],
+        };
+      } catch (error) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text" as const,
+              text: `Character management error: ${error instanceof Error ? error.message : String(error)}`,
+            },
+          ],
+        };
+      }
     }
   );
 

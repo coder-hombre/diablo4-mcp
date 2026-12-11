@@ -80,6 +80,12 @@ export const SeasonalLoadoutSchema = z.object({
 });
 export type SeasonalLoadout = z.infer<typeof SeasonalLoadoutSchema>;
 
+export const ActiveProfileSchema = z.object({
+  activeProfile: z.string().min(1).default("default"),
+  updatedAt: z.string(),
+});
+export type ActiveProfileConfig = z.infer<typeof ActiveProfileSchema>;
+
 export const CharacterMetaSchema = z.object({
   name: z.string().min(1),
   class: z.string().min(1),

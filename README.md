@@ -69,7 +69,7 @@ Your server uses standard **Streamable HTTP MCP**, so the exact same HTTPS URL f
    - In a normal chat, type **`@`** and pick **Diablo 4 MCP** (e.g., `@Diablo 4 MCP check my character and tell me what to farm next`).
    - **Recommended permanent fix:** Create a **Gem** (**Gems → New Gem → "Diablo 4 Coach"**) with these instructions so you never have to `@mention` it:
      ```text
-     For every question about Diablo 4 gear, stats, boss keys, builds, patch notes, gear comparisons, or what to farm next, ALWAYS call my connected Diablo 4 MCP tools (get_farming_plan, get_character_state, update_character_state, compare_gear, get_farm_reference, get_season_changelog, sync_season_data). Never search Google Drive for my Diablo 4 character or build data. Always clearly separate official Blizzard patch notes from datamined or community-discovered undocumented changes.
+     For every question about Diablo 4 gear, stats, boss keys, builds, patch notes, gear comparisons, switching characters/alts, or what to farm next, ALWAYS call my connected Diablo 4 MCP tools (get_farming_plan, get_character_state, update_character_state, compare_gear, manage_characters, get_farm_reference, get_season_changelog, sync_season_data). Never search Google Drive for my Diablo 4 character or build data. Always clearly separate official Blizzard patch notes from datamined or community-discovered undocumented changes.
      ```
 
 #### Option 2: Claude (`claude.ai` & Claude Desktop)
@@ -94,9 +94,12 @@ The repo starts with an example Sorcerer in `data/character.json` and `data/buil
 - **By dropping screenshots:**
   - **Single item / stat sheet / keys:** Drop a screenshot into `inbox/screenshots/`—the watcher parses it via your Vision API key, merges updates into `data/character.json`, and archives the image to `inbox/processed/`.
   - **Side-by-side gear comparison:** Hover over a new drop in your inventory so Diablo 4 shows both tooltips (Equipped + New Drop) side-by-side and press your screenshot hotkey. The watcher detects it as `gear_compare`, posts to `/api/ingest/compare` **without overwriting your equipped gear**, prints an instant verdict in `Diablo4-MCP.exe`, and makes it available to `compare_gear` so you can ask Gemini *"should I equip that new drop?"*.
+- **Multiple Characters / Alts:** Just tell your AI *"create a new Spiritborn character named Kael for Quill Volley and switch to it"* or *"switch back to Zuko"* (`manage_characters`). Switching your active character automatically routes future screenshots, comparisons, and farming plans to that character (all stored in gitignored `data/profiles/`).
 - **Import a build checklist:**
   ```powershell
   npm run import-build -- ./path/to/my-build.md
+  # Or target a specific alt profile:
+  npm run import-build -- ./path/to/alt-build.md --profile kael
   ```
 
 ### Step 7 (Optional): One-Hotkey Auto-Screenshots (ShareX / Greenshot / Snipping Tool)
@@ -163,7 +166,7 @@ Or drop a JSON file into `data/seasons/season-17/farms.json` and switch `data/se
 - **No network or PC exposure:** Tailscale Funnel / Cloudflare Tunnel only forwards HTTPS to this single Node app on port `8787`. No other ports, files, shell access, or Windows credentials are exposed. Closing the launcher stops both the server and the tunnel.
 - **Unguessable endpoint:** Your `MCP_PATH_PREFIX` has 128 bits of cryptographic randomness and is encrypted inside HTTPS. Unprefixed external probes to `/`, `/mcp`, and `/health` return `404`.
 - **Localhost-only ingest:** `/api/ingest/item` and `/api/ingest/state` reject any external/proxied request (`Tailscale-Funnel-Request`, `CF-Connecting-IP`, `X-Forwarded-For`, etc.) with `403` and require `INGEST_API_KEY` (`401`).
-- **Personal state stays private & gitignored:** `.env`, `Diablo4-MCP.exe`, `data/character.json`, and `data/build-target.json` are all gitignored. Clean starter templates live in `data/character.example.json` and `data/build-target.example.json` and auto-copy on first setup—so your gear changes never appear in `git status` and never overwrite a friend's character on `git pull`.
+- **Personal state stays private & gitignored:** `.env`, `Diablo4-MCP.exe`, `data/character.json`, `data/build-target.json`, `data/pending-compare.json`, and `data/profiles/` are all gitignored and preserved across updates. Clean starter templates live in `data/character.example.json` and `data/build-target.example.json` and auto-copy on first setup.
 
 ---
 
@@ -183,6 +186,7 @@ Or drop a JSON file into `data/seasons/season-17/farms.json` and switch `data/se
 | `get_season_changelog` | `readOnlyHint: true` | Filters `changelog.json` by `sincePatch`, `class`, or `keyword`. |
 | `sync_season_data` | `destructiveHint: false`, `openWorldHint: true` | Syncs Blizzard feed, `d4guides.gg`, and `DiabloTools/d4data`, or switches `seasons/active.json`. |
 | `compare_gear` | `readOnlyHint: true` | Compares the latest side-by-side comparison screenshot (or an ad-hoc item from chat) against your equipped slot & target build without modifying `character.json`. |
+| `manage_characters` | `destructiveHint: false` | Lists, creates, switches between, or deletes Diablo 4 character profiles so multiple alts each keep their own gear, build target, and comparisons. |
 
 ## Development & Tests
 

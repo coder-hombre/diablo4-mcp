@@ -43,17 +43,28 @@ async function main(): Promise<void> {
   }
 
   if (command === "import-build") {
-    const sourcePath = rest.find((arg) => !arg.startsWith("--"));
+    let profileId: string | undefined;
+    let sourcePath: string | undefined;
+    for (let i = 0; i < rest.length; i++) {
+      const arg = rest[i];
+      if (arg === "--profile" && rest[i + 1]) {
+        profileId = rest[++i];
+      } else if (arg && !arg.startsWith("--") && !sourcePath) {
+        sourcePath = arg;
+      }
+    }
     if (!sourcePath) {
-      console.error("Usage: npm run import-build -- <path-to-build.md-or-json>");
+      console.error("Usage: npm run import-build -- <path-to-build.md-or-json> [--profile <id>]");
       process.exit(1);
     }
     const store = new DataStore();
-    const saved = await importBuildTargetFromFile(store, sourcePath);
+    const resolvedProfile = await store.resolveProfileId(profileId);
+    const saved = await importBuildTargetFromFile(store, sourcePath, resolvedProfile);
     console.log(
       JSON.stringify(
         {
           status: "ok",
+          profileId: resolvedProfile,
           buildName: saved.buildName,
           class: saved.class,
           slotsConfigured: Object.keys(saved.slots).length,

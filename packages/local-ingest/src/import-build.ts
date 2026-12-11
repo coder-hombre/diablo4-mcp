@@ -159,7 +159,8 @@ export function parseBuildTargetMarkdown(markdown: string): BuildTarget {
 
 export async function importBuildTargetFromFile(
   store: DataStore,
-  sourcePath: string
+  sourcePath: string,
+  profileId?: string
 ): Promise<BuildTarget> {
   const resolved = path.resolve(sourcePath);
   const raw = await fs.readFile(resolved, "utf8");
@@ -170,5 +171,5 @@ export async function importBuildTargetFromFile(
       ? BuildTargetSchema.parse(JSON.parse(raw) as unknown)
       : parseBuildTargetMarkdown(raw);
 
-  return store.writeBuildTarget(target);
+  return store.writeBuildTarget(target, profileId);
 }
